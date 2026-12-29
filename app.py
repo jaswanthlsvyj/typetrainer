@@ -14,37 +14,163 @@ if "raw" not in st.session_state:
 TYPING_HTML = """
 <style>
   * { box-sizing: border-box; }
-  html, body { height:100%; margin:0; }
-  body { background:#121212; color:#eee; display:flex; flex-direction:column;
-         font-family: -apple-system, "Segoe UI", Roboto, sans-serif; overflow:hidden; }
-  .stats { display:flex; border-bottom:1px solid #2a2a2a; flex:0 0 auto; }
-  .stat { padding:8px 28px; border-right:1px solid #2a2a2a; min-width:110px; }
-  .stat .l { font-size:12px; color:#999; }
-  .stat .v { font-size:26px; font-weight:600; }
-  .wrap { flex:1 1 auto; min-height:0; width:100%; max-width:860px; margin:0 auto;
-          padding:12px 16px 16px; display:flex; flex-direction:column; }
-  .row { display:flex; justify-content:space-between; align-items:center;
-         margin-bottom:8px; flex:0 0 auto; }
-  .row .btns { display:flex; gap:8px; }
-  #status { font-size:13px; color:#f5c46b; }
-  .text { position:relative; flex:1 1 55%; min-height:80px; overflow-y:auto;
-          font-size:22px; line-height:1.9; color:#8a8a8a; white-space:pre-wrap;
-          word-break:break-word; padding-right:8px; scroll-behavior:smooth; }
-  .ok { color:#fff; }
-  .bad { color:#ff6b6b; background:rgba(255,80,80,.25); border-radius:3px; }
-  .cur { border-bottom:3px solid #fff; color:#ddd; }
-  .hint { font-size:13px; color:#999; margin:10px 0 6px; flex:0 0 auto; }
-  textarea { flex:1 1 35%; min-height:80px; width:100%; background:#141414;
-             color:#fff; font-size:18px; padding:14px; border:2px solid #555;
-             border-radius:16px; outline:none; resize:none; font-family:inherit;
-             white-space:pre-wrap; overflow-y:auto; }
-  textarea:focus { border-color:#fff; }
-  textarea:disabled { opacity:.6; }
-  button { background:#262626; color:#eee; border:none; padding:8px 16px;
-           border-radius:10px; cursor:pointer; font-size:14px; }
-  button:hover { background:#333; }
-  #done { display:none; margin-top:8px; padding:10px 14px; border-radius:12px;
-          background:#1d2b1d; color:#9be79b; font-size:15px; flex:0 0 auto; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #18191b;
+    color: #d8dade;
+    display: flex;
+    flex-direction: column;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    overflow: hidden;
+  }
+  .stats {
+    display: flex;
+    border-bottom: 1px solid #2c2f34;
+    background: #1d1f22;
+    flex: 0 0 auto;
+  }
+  .stat { padding: 8px 24px; border-right: 1px solid #2c2f34; min-width: 110px; }
+  .stat .l { font-size: 11px; color: #8c9199; text-transform: uppercase; letter-spacing: 0.06em; }
+  .stat .v { font-size: 22px; font-weight: 600; color: #f0f2f5; margin-top: 2px; }
+
+  .wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex: 0 0 auto;
+  }
+  .row .btns { display: flex; gap: 8px; }
+  #status { font-size: 13px; color: #e5b828; }
+
+  .stage {
+    position: relative;
+    background: #25272a;
+    border: 1px solid #32353b;
+    border-radius: 14px;
+    padding: 26px 32px 30px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    cursor: text;
+  }
+  .stage.paused { opacity: 0.72; }
+
+  .top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .progress {
+    font-size: 24px;
+    font-weight: 600;
+    color: #e5b828;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+  }
+  .ret-glyph {
+    font-size: 18px;
+    color: #5c6066;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    user-select: none;
+  }
+
+  .text {
+    position: relative;
+    height: 156px; /* ~3 lines at 30px * 1.72 */
+    overflow-y: hidden;
+    font-size: 30px;
+    line-height: 1.72;
+    color: #5d6168;
+    white-space: pre-wrap;
+    word-break: break-word;
+    letter-spacing: 0.01em;
+    user-select: none;
+  }
+  .ok { color: #dcdfe4; }
+  .bad {
+    color: #ff5c6c;
+    border-bottom: 2px solid #e05260;
+    padding-bottom: 1px;
+  }
+  .word-err {
+    border-bottom: 2px solid rgba(224, 82, 96, 0.75);
+    padding-bottom: 1px;
+  }
+  .cur {
+    position: relative;
+    color: #8f949c;
+  }
+  .cur::before {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 4px;
+    bottom: 2px;
+    width: 2.5px;
+    background: #eab308;
+    border-radius: 2px;
+    animation: blink 1.05s steps(1, end) infinite;
+  }
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0.15; }
+  }
+  .nl-badge {
+    font-size: 18px;
+    color: #e5b828;
+    opacity: 0.85;
+    margin-right: 4px;
+  }
+
+  /* Invisible input keeps native keyboard/IME focus & backspace working */
+  textarea#box {
+    position: fixed;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+    left: -9999px;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: #7c818a;
+    margin-top: 12px;
+    text-align: center;
+  }
+  button {
+    background: #2d3035;
+    color: #e2e5e9;
+    border: 1px solid #3c4047;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+  }
+  button:hover { background: #383c42; }
+  #done {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #1d2d22;
+    border: 1px solid #2e5238;
+    color: #9be79b;
+    font-size: 14px;
+  }
 </style>
 
 <div class="stats">
@@ -56,15 +182,22 @@ TYPING_HTML = """
 
 <div class="wrap">
   <div class="row">
-    <span id="status"></span>
+    <span id="status">Click the text area and start typing</span>
     <div class="btns">
-      <button id="pause">⏸ Pause</button>
-      <button id="reset">⟲ Reset</button>
+      <button id="pause" type="button">⏸ Pause</button>
+      <button id="reset" type="button">⟲ Reset</button>
     </div>
   </div>
-  <div class="text" id="text"></div>
-  <div class="hint">Type the text above. The clock starts with your first letter.
-  Fix mistakes with backspace. Pause and just start typing again to continue.</div>
+
+  <div class="stage" id="stage">
+    <div class="top-meta">
+      <div class="progress" id="progress">0/0</div>
+    </div>
+    <div class="ret-glyph" title="Newline indicator">↵</div>
+    <div class="text" id="text"></div>
+    <div class="hint">Click anywhere on the card to focus. Clock starts on first keystroke · Backspace fixes mistakes · Pause and type to resume.</div>
+  </div>
+
   <textarea id="box" autofocus spellcheck="false" autocomplete="off"
             autocapitalize="off" autocorrect="off"></textarea>
   <div id="done"></div>
@@ -73,85 +206,139 @@ TYPING_HTML = """
 <script>
 const TARGET = __TEXT__;
 const disp = document.getElementById("text");
+const stage = document.getElementById("stage");
 const ta = document.getElementById("box");
 const $ = id => document.getElementById(id);
+
 let start = null, timer = null, finished = false;
 let paused = false, pausedAt = null;
 let totalKeys = 0, correctKeys = 0, prevLen = 0;
 
-function esc(c){ return c==="<"?"&lt;":c===">"?"&gt;":c==="&"?"&amp;":c; }
+function esc(c) {
+  return c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === "&" ? "&amp;" : c;
+}
 
-function render(){
+function getErrorWords(v) {
+  // Underline words that contain at least one typed mistake so far
+  const badRanges = [];
+  let i = 0;
+  while (i < TARGET.length) {
+    if (TARGET[i] === " " || TARGET[i] === "\\n") { i++; continue; }
+    const startIdx = i;
+    let hasErr = false;
+    while (i < TARGET.length && TARGET[i] !== " " && TARGET[i] !== "\\n") {
+      if (i < v.length && v[i] !== TARGET[i]) hasErr = true;
+      i++;
+    }
+    if (hasErr) badRanges.push([startIdx, i]);
+  }
+  return badRanges;
+}
+
+function isInErrorWord(idx, ranges) {
+  for (const [s, e] of ranges) {
+    if (idx >= s && idx < e) return true;
+  }
+  return false;
+}
+
+function render() {
   const v = ta.value;
+  const errWords = getErrorWords(v);
   let html = "";
+
   for (let i = 0; i < TARGET.length; i++) {
     const c = TARGET[i];
-    let cls = "";
-    if (i < v.length) cls = (v[i] === c) ? "ok" : "bad";
-    else if (i === v.length && !finished) cls = "cur";
-    let out = esc(c);
-    if (c === "\\n" && (cls === "cur" || cls === "bad")) out = "↵\\n";
-    html += cls ? `<span class="${cls}">${out}</span>` : out;
+    const isCur = (i === v.length && !finished);
+    let cls = [];
+
+    if (i < v.length) {
+      if (v[i] === c) {
+        cls.push("ok");
+        if (isInErrorWord(i, errWords)) cls.push("word-err");
+      } else {
+        cls.push("bad");
+      }
+    }
+    if (isCur) cls.push("cur");
+
+    let out = c === "\\n" ? '<span class="nl-badge">↵</span>\\n' : esc(c);
+    if (cls.length) {
+      html += `<span class="${cls.join(" ")}">${out}</span>`;
+    } else {
+      html += out;
+    }
   }
+
   disp.innerHTML = html;
+  $("progress").textContent = `${v.length}/${TARGET.length}`;
+
   const t = v.trim();
   $("words").textContent = t ? t.split(/\\s+/).length : 0;
+
   const cur = disp.querySelector(".cur");
   if (cur) {
-    const target = cur.offsetTop - disp.clientHeight / 2;
-    disp.scrollTop = Math.max(target, 0);
+    const desiredTop = cur.offsetTop - disp.clientHeight * 0.35;
+    disp.scrollTop = Math.max(0, desiredTop);
   }
-  ta.scrollTop = ta.scrollHeight;
 }
 
-function fmt(s){
+function fmt(s) {
   s = Math.floor(s);
-  return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
 
-function stats(){
+function stats() {
   if (!start) return;
   const now = paused ? pausedAt : Date.now();
   const secs = (now - start) / 1000;
   const v = ta.value;
   let good = 0;
-  for (let i = 0; i < v.length && i < TARGET.length; i++)
+  for (let i = 0; i < v.length && i < TARGET.length; i++) {
     if (v[i] === TARGET[i]) good++;
+  }
   const mins = Math.max(secs, 1) / 60;
   $("wpm").textContent = Math.round((good / 5) / mins);
   $("acc").textContent = (totalKeys ? Math.round(correctKeys / totalKeys * 100) : 100) + "%";
   $("time").textContent = fmt(secs);
 }
 
-function pauseNow(){
+function pauseNow() {
   if (!start || finished || paused) return;
   paused = true;
   pausedAt = Date.now();
   clearInterval(timer);
+  stage.classList.add("paused");
   $("status").textContent = "⏸ Paused – start typing to continue";
   stats();
 }
 
-function resumeNow(){
+function resumeNow() {
   if (!paused) return;
   start += Date.now() - pausedAt;
   paused = false;
   pausedAt = null;
+  stage.classList.remove("paused");
   timer = setInterval(stats, 200);
-  $("status").textContent = "";
+  $("status").textContent = "Typing...";
 }
 
-function finish(){
+function finish() {
   finished = true;
   clearInterval(timer);
   stats();
   ta.disabled = true;
+  $("status").textContent = "Completed";
   const d = $("done");
   d.style.display = "block";
   d.textContent = "Done! Speed: " + $("wpm").textContent + " WPM, accuracy: "
                   + $("acc").textContent + ", time: " + $("time").textContent + ".";
   render();
 }
+
+stage.addEventListener("click", () => {
+  if (!finished) ta.focus();
+});
 
 ta.addEventListener("input", () => {
   if (finished) return;
@@ -161,7 +348,10 @@ ta.addEventListener("input", () => {
     start = Date.now();
     timer = setInterval(stats, 200);
   }
-  if (v.length > TARGET.length) { v = v.slice(0, TARGET.length); ta.value = v; }
+  if (v.length > TARGET.length) {
+    v = v.slice(0, TARGET.length);
+    ta.value = v;
+  }
   if (v.length > prevLen) {
     for (let i = prevLen; i < v.length; i++) {
       totalKeys++;
@@ -169,23 +359,32 @@ ta.addEventListener("input", () => {
     }
   }
   prevLen = v.length;
-  render(); stats();
+  render();
+  stats();
   if (ta.value === TARGET) finish();
 });
 
 ta.addEventListener("paste", e => e.preventDefault());
-$("pause").addEventListener("click", () => { pauseNow(); ta.focus(); });
 
-$("reset").addEventListener("click", () => {
+$("pause").addEventListener("click", (e) => {
+  e.stopPropagation();
+  pauseNow();
+  ta.focus();
+});
+
+$("reset").addEventListener("click", (e) => {
+  e.stopPropagation();
   clearInterval(timer);
   start = null; finished = false; paused = false; pausedAt = null;
   totalKeys = 0; correctKeys = 0; prevLen = 0;
   ta.value = ""; ta.disabled = false;
+  stage.classList.remove("paused");
   $("wpm").textContent = "–"; $("acc").textContent = "–"; $("time").textContent = "0:00";
-  $("status").textContent = "";
+  $("status").textContent = "Click the text area and start typing";
   $("done").style.display = "none";
   disp.scrollTop = 0;
-  render(); ta.focus();
+  render();
+  ta.focus();
 });
 
 render();
@@ -203,8 +402,12 @@ def clean_text(raw: str) -> str:
 def input_screen():
     st.title("⌨️ Typing Practice")
     st.write("Paste the text you want to practice with, then click **Practice**.")
-    raw = st.text_area("Your text", value=st.session_state.raw, height=250,
-                       placeholder="Paste your text here...")
+    raw = st.text_area(
+        "Your text",
+        value=st.session_state.raw,
+        height=250,
+        placeholder="Paste your text here...",
+    )
     if st.button("Practice", type="primary"):
         cleaned = clean_text(raw)
         if len(cleaned.strip()) < 5:
@@ -221,7 +424,7 @@ def practice_screen():
         st.session_state.stage = "input"
         st.rerun()
     payload = json.dumps(st.session_state.text).replace("</", "<\\/")
-    components.html(TYPING_HTML.replace("__TEXT__", payload), height=680, scrolling=False)
+    components.html(TYPING_HTML.replace("__TEXT__", payload), height=560, scrolling=False)
 
 
 if st.session_state.stage == "input":
