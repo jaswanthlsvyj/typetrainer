@@ -12,12 +12,8 @@ if "raw" not in st.session_state:
     st.session_state.raw = ""
 if "font_size" not in st.session_state:
     st.session_state.font_size = 30
-if "paused" not in st.session_state:
-    st.session_state.paused = False
-if "cmd_seq" not in st.session_state:
-    st.session_state.cmd_seq = 0
-if "last_cmd" not in st.session_state:
-    st.session_state.last_cmd = ""
+if "pad_ver" not in st.session_state:
+    st.session_state.pad_ver = 0
 
 st.markdown(
     """
@@ -26,28 +22,29 @@ st.markdown(
 
       :root {
         --bg-app: #18191b;
-        --bg-card: #25272a;
-        --bg-elev: #2d3035;
-        --border: #32353b;
+        --bg-card: #222428;
+        --bg-elev: #2c2f35;
+        --border: #31353c;
         --text-main: #dcdfe4;
-        --text-muted: #7c818a;
+        --text-muted: #7f858f;
         --accent: #e5b828;
       }
 
-      .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+      .stApp, [data-testid="stAppViewContainer"] {
         background-color: var(--bg-app) !important;
         color: var(--text-main) !important;
         font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace !important;
       }
 
       [data-testid="stHeader"] {
-        border-bottom: 1px solid #26292e;
+        background-color: var(--bg-app) !important;
+        border-bottom: 1px solid #24272c;
       }
 
       .block-container {
-        max-width: 1080px !important;
-        padding-top: 1.5rem !important;
-        padding-bottom: 1.5rem !important;
+        max-width: 1020px !important;
+        padding-top: 3.75rem !important;
+        padding-bottom: 1.25rem !important;
       }
 
       h1, h2, h3, p, label, .stMarkdown {
@@ -61,73 +58,95 @@ st.markdown(
         justify-content: space-between;
         background: var(--bg-card);
         border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 14px 22px;
+        border-radius: 12px;
+        padding: 12px 20px;
         margin-bottom: 14px;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      }
+      .app-header-inline {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        height: 40px;
       }
       .app-title {
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 600;
         color: var(--text-main);
         margin: 0;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.01em;
+        line-height: 1;
       }
       .app-pill {
-        font-size: 12px;
+        font-size: 11px;
+        font-weight: 500;
         color: var(--accent);
         background: rgba(229, 184, 40, 0.12);
-        border: 1px solid rgba(229, 184, 40, 0.32);
-        padding: 5px 12px;
+        border: 1px solid rgba(229, 184, 40, 0.30);
+        padding: 4px 10px;
         border-radius: 999px;
+        line-height: 1.2;
       }
 
       .pad-sub {
         color: var(--text-muted) !important;
         font-size: 13px;
-        margin-bottom: 10px;
+        margin: 0 0 12px;
       }
       .pad-meta {
         display: flex;
+        justify-content: flex-end;
         gap: 18px;
         font-size: 12px;
         color: var(--text-muted);
         align-items: center;
+        min-height: 38px;
       }
       .pad-meta span strong {
         color: var(--accent);
+        font-weight: 600;
       }
 
       [data-testid="stTextArea"] textarea {
         background-color: var(--bg-card) !important;
         color: var(--text-main) !important;
         border: 1px solid var(--border) !important;
-        border-radius: 14px !important;
+        border-radius: 12px !important;
         font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace !important;
-        font-size: 15px !important;
+        font-size: 14px !important;
         line-height: 1.65 !important;
-        padding: 18px 20px !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32) !important;
+        padding: 16px 18px !important;
       }
       [data-testid="stTextArea"] textarea:focus {
-        border-color: var(--accent) !important;
-        box-shadow: 0 0 0 1px var(--accent) !important;
+        border-color: rgba(229, 184, 40, 0.65) !important;
+        box-shadow: 0 0 0 1px rgba(229, 184, 40, 0.45) !important;
       }
 
       .stButton > button {
         background-color: var(--bg-elev) !important;
         color: var(--text-main) !important;
-        border: 1px solid #3c4047 !important;
+        border: 1px solid #3c4048 !important;
         border-radius: 9px !important;
         font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace !important;
         font-size: 13px !important;
-        padding: 6px 14px !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        padding: 0 16px !important;
         white-space: nowrap !important;
-        transition: background-color 0.15s ease, border-color 0.15s ease;
+        box-shadow: none !important;
+        transition: background-color 0.14s ease, border-color 0.14s ease;
       }
       .stButton > button:hover {
-        background-color: #383c42 !important;
-        border-color: #525862 !important;
+        background-color: #363a41 !important;
+        border-color: #505660 !important;
+      }
+      .stButton > button:focus,
+      .stButton > button:focus-visible,
+      .stButton > button:active {
+        outline: none !important;
+        border-color: var(--accent) !important;
+        box-shadow: 0 0 0 2px rgba(229, 184, 40, 0.25) !important;
+        color: var(--text-main) !important;
       }
       .stButton > button[kind="primary"] {
         background-color: var(--accent) !important;
@@ -139,17 +158,27 @@ st.markdown(
         background-color: #f0c538 !important;
         border-color: #f0c538 !important;
       }
+      .stButton > button[kind="primary"]:focus,
+      .stButton > button[kind="primary"]:focus-visible,
+      .stButton > button[kind="primary"]:active {
+        color: #18191b !important;
+      }
 
-      .size-readout {
-        text-align: center;
-        font-size: 12px;
-        color: var(--text-muted);
-        padding-top: 6px;
-        user-select: none;
+      /* Collapse zero-height helper iframes so they never add vertical gaps */
+      [data-testid="stElementContainer"]:has(iframe[height="0"]),
+      .element-container:has(iframe[height="0"]) {
+        display: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      /* Keep Streamlit columns tightly aligned */
+      [data-testid="stHorizontalBlock"] {
+        align-items: center !important;
       }
 
       [data-testid="stAlert"] {
-        background-color: rgba(229, 184, 40, 0.1) !important;
+        background-color: rgba(229, 184, 40, 0.10) !important;
         border: 1px solid rgba(229, 184, 40, 0.35) !important;
         color: var(--text-main) !important;
         border-radius: 10px !important;
@@ -159,289 +188,685 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-TYPING_HTML = """
+TYPING_HTML = r"""
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
 <style>
   @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap');
   * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; }
-  body {
+  html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
     background: #18191b;
     color: #dcdfe4;
-    display: flex;
-    flex-direction: column;
     font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
     overflow: hidden;
-  }
-  .stats {
-    display: flex;
-    border: 1px solid #32353b;
-    border-radius: 12px;
-    background: #25272a;
-    flex: 0 0 auto;
-    overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  }
-  .stat {
-    flex: 1 1 0;
-    padding: 10px 20px;
-    border-right: 1px solid #32353b;
-    min-width: 100px;
-  }
-  .stat:last-child { border-right: none; }
-  .stat .l {
-    font-size: 11px;
-    color: #7c818a;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .stat .v {
-    font-size: 22px;
-    font-weight: 600;
-    color: #f0f2f5;
-    margin-top: 2px;
+    -webkit-font-smoothing: antialiased;
   }
 
-  .wrap {
-    flex: 1 1 auto;
-    min-height: 0;
-    width: 100%;
-    margin: 0 auto;
-    padding: 14px 0 12px;
+  .app {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: 14px;
+    padding: 2px 2px 10px;
   }
 
-  .stage {
-    position: relative;
-    background: #25272a;
-    border: 1px solid #32353b;
-    border-radius: 14px;
-    padding: 26px 32px 30px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-    cursor: text;
-    transition: border-color 0.15s ease;
-  }
-  .stage.focused {
-    border-color: rgba(229, 184, 40, 0.55);
-  }
-  .stage.paused { opacity: 0.75; }
-
-  .top-bar {
+  /* Controls toolbar — native HTML flex row so buttons never shift */
+  .toolbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    height: 40px;
   }
-  .progress {
-    font-size: 24px;
-    font-weight: 600;
-    color: #e5b828;
-    letter-spacing: 0.03em;
-    line-height: 1.1;
-  }
-  #status {
-    font-size: 12px;
-    color: #e5b828;
-    min-height: 16px;
+  .toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
   }
 
-  .ret-glyph {
-    font-size: 18px;
-    color: #5c6066;
-    margin-top: 8px;
-    margin-bottom: 10px;
+  .size-stepper {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    background: #222428;
+    border: 1px solid #31353c;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .size-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: transparent;
+    color: #dcdfe4;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.12s ease, color 0.12s ease;
     user-select: none;
   }
+  .size-btn:hover:not(:disabled) { background: #2f333a; color: #f5f7fa; }
+  .size-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .size-readout {
+    min-width: 52px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #9ba1ab;
+    border-left: 1px solid #31353c;
+    border-right: 1px solid #31353c;
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ctrl-btn {
+    height: 38px;
+    min-width: 108px;
+    padding: 0 14px;
+    border-radius: 9px;
+    border: 1px solid #3c4048;
+    background: #2c2f35;
+    color: #dcdfe4;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+    user-select: none;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .ctrl-btn:hover:not(:disabled) {
+    background: #363a41;
+    border-color: #505660;
+  }
+  .ctrl-btn:focus-visible {
+    outline: none;
+    border-color: #e5b828;
+    box-shadow: 0 0 0 2px rgba(229, 184, 40, 0.25);
+  }
+  .ctrl-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .ctrl-btn.is-paused {
+    background: rgba(229, 184, 40, 0.14);
+    border-color: rgba(229, 184, 40, 0.55);
+    color: #f0c83c;
+  }
+  .ctrl-btn.is-paused:hover:not(:disabled) {
+    background: rgba(229, 184, 40, 0.22);
+    border-color: #e5b828;
+  }
+  .ctrl-btn.reset-btn {
+    min-width: 96px;
+  }
+
+  /* Stats bar */
+  .stats {
+    display: flex;
+    border: 1px solid #31353c;
+    border-radius: 12px;
+    background: #222428;
+    overflow: hidden;
+  }
+  .stat {
+    flex: 1 1 0;
+    padding: 11px 18px;
+    border-right: 1px solid #31353c;
+    min-width: 90px;
+  }
+  .stat:last-child { border-right: none; }
+  .stat .l {
+    font-size: 11px;
+    color: #7f858f;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    line-height: 1.2;
+  }
+  .stat .v {
+    font-size: clamp(17px, 2.5vw, 22px);
+    font-weight: 600;
+    color: #f0f2f5;
+    margin-top: 3px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat .v.words-accent {
+    color: #e5b828;
+  }
+
+  /* Typing card */
+  .stage {
+    position: relative;
+    background: #222428;
+    border: 1px solid #31353c;
+    border-radius: 14px;
+    padding: 20px 28px 18px;
+    cursor: text;
+    overflow: hidden;
+    transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .stage.focused {
+    border-color: rgba(229, 184, 40, 0.55);
+    box-shadow: 0 0 0 1px rgba(229, 184, 40, 0.18);
+  }
+  .stage.paused .text {
+    opacity: 0.48;
+  }
+
+  .progress-track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #e5b828;
+    transition: width 0.12s ease-out;
+  }
+
+  .stage-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 24px;
+    margin-bottom: 10px;
+  }
+  .status-pill {
+    font-size: 11px;
+    line-height: 1;
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: #9ba1ab;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    user-select: none;
+    white-space: nowrap;
+  }
+  .status-pill.hidden { visibility: hidden; }
+  .status-pill.warn {
+    color: #f0c83c;
+    background: rgba(229, 184, 40, 0.12);
+    border-color: rgba(229, 184, 40, 0.35);
+  }
+  .status-pill.err {
+    color: #ff8591;
+    background: rgba(224, 82, 96, 0.14);
+    border-color: rgba(224, 82, 96, 0.40);
+  }
+  .status-pill.done {
+    color: #93e49c;
+    background: rgba(70, 175, 92, 0.14);
+    border-color: rgba(70, 175, 92, 0.38);
+  }
+
+  .text-shell {
+    position: relative;
+  }
+  .text-shell::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 28px;
+    pointer-events: none;
+    background: linear-gradient(to bottom, rgba(34, 36, 40, 0), rgba(34, 36, 40, 0.96));
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+  .text-shell.has-more::after { opacity: 1; }
 
   .text {
     position: relative;
-    height: 180px;
-    overflow-y: hidden;
+    height: 264px;
+    padding: 0 2px;
+    overflow: hidden;
     font-size: __FONT_SIZE__px;
-    line-height: 1.72;
-    color: #5d6168;
+    line-height: 1.62;
+    color: #5f646d;
     white-space: pre-wrap;
     word-break: break-word;
+    overflow-wrap: anywhere;
     letter-spacing: 0.01em;
     user-select: none;
   }
-  .ok { color: #dcdfe4; }
-  .bad {
+
+  .ch.ok { color: #e2e5ea; }
+  .ch.bad {
     color: #ff5c6c;
-    border-bottom: 2px solid #e05260;
-    padding-bottom: 1px;
+    background: rgba(224, 82, 96, 0.22);
+    border-bottom: 2px solid #ff5c6c;
+    border-radius: 2px;
   }
-  .word-err {
-    border-bottom: 2px solid rgba(224, 82, 96, 0.75);
-    padding-bottom: 1px;
+  .ch.bad.sp {
+    background: rgba(224, 82, 96, 0.32);
   }
-  .cur { position: relative; color: #8f949c; }
-  .cur::before {
+  .ch.word-err {
+    border-bottom: 2px solid rgba(224, 82, 96, 0.65);
+  }
+
+  .ch.nl .nl-badge {
+    font-size: 0.62em;
+    color: #4f545d;
+    vertical-align: middle;
+    margin-left: 1px;
+    user-select: none;
+  }
+  .ch.nl.ok .nl-badge {
+    color: #6c7482;
+  }
+  .ch.nl.bad {
+    background: rgba(224, 82, 96, 0.26);
+    border-bottom: none;
+  }
+  .ch.nl.bad .nl-badge {
+    color: #ff5c6c;
+    text-decoration: underline;
+    text-decoration-color: #ff5c6c;
+    text-underline-offset: 3px;
+  }
+
+  .ch.cur {
+    position: relative;
+    color: #9ba1ab;
+  }
+  .ch.cur::before {
     content: "";
     position: absolute;
     left: -1px;
-    top: 4px;
-    bottom: 2px;
+    top: 0.14em;
+    bottom: 0.12em;
     width: 2.5px;
-    background: #eab308;
+    background: #e5b828;
     border-radius: 2px;
     animation: blink 1.05s steps(1, end) infinite;
+  }
+  .stage.paused .ch.cur::before {
+    animation: none;
+    opacity: 0.6;
   }
   @keyframes blink {
     0%, 49% { opacity: 1; }
     50%, 100% { opacity: 0.15; }
   }
-  .nl-badge {
-    font-size: 18px;
-    color: #e5b828;
-    opacity: 0.85;
-    margin-right: 4px;
-  }
 
   textarea#box {
-    position: fixed;
-    opacity: 0;
-    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 1px;
     height: 1px;
-    left: -9999px;
+    opacity: 0;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    pointer-events: none;
+    resize: none;
   }
 
+  .stage-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #2b2e34;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
   .hint {
     font-size: 12px;
-    color: #7c818a;
-    margin-top: 14px;
+    color: #787e88;
     text-align: center;
+    line-height: 1.4;
+    user-select: none;
   }
-  #done {
+
+  .done-bar {
     display: none;
-    margin-top: 14px;
-    padding: 12px 16px;
+    width: 100%;
+    height: 42px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 12px;
     border-radius: 10px;
-    background: #1d2d22;
-    border: 1px solid #2e5238;
-    color: #9be79b;
-    font-size: 14px;
+    background: rgba(54, 148, 76, 0.14);
+    border: 1px solid rgba(82, 185, 105, 0.36);
+    color: #a9ebb0;
+    font-size: 13px;
   }
+  .done-bar.visible { display: flex; }
+  .done-summary { line-height: 1.35; }
+  .done-btn {
+    flex: 0 0 auto;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(147, 228, 156, 0.45);
+    background: rgba(70, 175, 92, 0.22);
+    color: #d8f8dc;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .done-btn:hover { background: rgba(70, 175, 92, 0.34); }
 </style>
-
-<div class="stats">
-  <div class="stat"><div class="l">Speed (WPM)</div><div class="v" id="wpm">–</div></div>
-  <div class="stat"><div class="l">Accuracy</div><div class="v" id="acc">–</div></div>
-  <div class="stat"><div class="l">Time</div><div class="v" id="time">0:00</div></div>
-  <div class="stat"><div class="l">Words</div><div class="v" id="words">0</div></div>
-</div>
-
-<div class="wrap">
-  <div class="stage" id="stage">
-    <div class="top-bar">
-      <div class="progress" id="progress">0/0</div>
-      <div id="status"></div>
+</head>
+<body>
+  <div class="app">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <div class="size-stepper" role="group" aria-label="Text size">
+          <button type="button" class="size-btn" id="btn-dec" title="Decrease text size" aria-label="Decrease text size">−</button>
+          <div class="size-readout" id="size-readout">__FONT_SIZE__px</div>
+          <button type="button" class="size-btn" id="btn-inc" title="Increase text size" aria-label="Increase text size">+</button>
+        </div>
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="ctrl-btn" id="btn-pause" disabled title="Pause or resume (Esc)">⏸ Pause</button>
+        <button type="button" class="ctrl-btn reset-btn" id="btn-reset" title="Reset progress">⟲ Reset</button>
+      </div>
     </div>
-    <div class="ret-glyph" title="Newline indicator">↵</div>
-    <div class="text" id="text"></div>
-    <div class="hint">Click inside the card to type · Clock starts on first keystroke · Backspace fixes mistakes · Pause and type to resume</div>
-  </div>
 
-  <textarea id="box" spellcheck="false" autocomplete="off"
-            autocapitalize="off" autocorrect="off"></textarea>
-  <div id="done"></div>
-</div>
+    <div class="stats">
+      <div class="stat"><div class="l">Speed (WPM)</div><div class="v" id="wpm">–</div></div>
+      <div class="stat"><div class="l">Accuracy</div><div class="v" id="acc">–</div></div>
+      <div class="stat"><div class="l">Time</div><div class="v" id="time">0:00</div></div>
+      <div class="stat"><div class="l">Words</div><div class="v words-accent" id="words">0/0</div></div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="stage-status-row">
+        <div class="status-pill" id="status">Click to start typing</div>
+      </div>
+      <div class="text-shell" id="text-shell">
+        <div class="text" id="text"></div>
+      </div>
+      <textarea id="box" spellcheck="false" autocomplete="off"
+                autocapitalize="off" autocorrect="off" aria-label="Typing input"></textarea>
+      <div class="stage-footer">
+        <div class="hint" id="hint">Esc to pause · Backspace fixes mistakes · Tab indents code</div>
+        <div class="done-bar" id="done">
+          <div class="done-summary" id="done-summary"></div>
+          <button type="button" class="done-btn" id="btn-again">Practice again</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
 <script>
 const TARGET = __TEXT__;
-const TOTAL_WORDS = TARGET.trim() ? TARGET.trim().split(/\\s+/).length : 0;
-const disp = document.getElementById("text");
-const stage = document.getElementById("stage");
-const ta = document.getElementById("box");
+const MIN_FONT = 16;
+const MAX_FONT = 44;
+const FONT_STEP = 2;
+const STORAGE_KEY = "typetrainer_font_size";
+
 const $ = id => document.getElementById(id);
+const disp = $("text");
+const textShell = $("text-shell");
+const stage = $("stage");
+const ta = $("box");
+const btnDec = $("btn-dec");
+const btnInc = $("btn-inc");
+const btnPause = $("btn-pause");
+const btnReset = $("btn-reset");
+const btnAgain = $("btn-again");
+const statusEl = $("status");
+const hintEl = $("hint");
+const doneEl = $("done");
+const doneSummaryEl = $("done-summary");
+const progressFill = $("progress-fill");
 
-let start = null, timer = null, finished = false;
-let paused = false, pausedAt = null, isFocused = false;
-let totalKeys = 0, correctKeys = 0, prevLen = 0;
+let fontSize = __FONT_SIZE__;
+try {
+  const saved = parseInt(localStorage.getItem(STORAGE_KEY) || "", 10);
+  if (!Number.isNaN(saved) && saved >= MIN_FONT && saved <= MAX_FONT) {
+    fontSize = saved;
+  }
+} catch (e) {}
 
-function esc(c) {
-  return c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === "&" ? "&amp;" : c;
-}
-
-function countTypedWords(v) {
-  if (!v.trim()) return 0;
-  // Count completed words + 1 if currently mid-word
-  const endsWithSpace = /\\s$/.test(v);
-  const parts = v.trim().split(/\\s+/);
-  return endsWithSpace ? Math.min(parts.length, TOTAL_WORDS) : Math.min(parts.length, TOTAL_WORDS);
-}
-
-function getErrorWords(v) {
-  const badRanges = [];
+// Pre-compute word boundaries and per-character word lookup once
+const WORDS = [];
+const wordOfChar = new Int32Array(TARGET.length);
+wordOfChar.fill(-1);
+{
   let i = 0;
   while (i < TARGET.length) {
-    if (TARGET[i] === " " || TARGET[i] === "\\n") { i++; continue; }
+    if (/\s/.test(TARGET[i])) { i++; continue; }
     const startIdx = i;
-    let hasErr = false;
-    while (i < TARGET.length && TARGET[i] !== " " && TARGET[i] !== "\\n") {
-      if (i < v.length && v[i] !== TARGET[i]) hasErr = true;
+    while (i < TARGET.length && !/\s/.test(TARGET[i])) {
+      wordOfChar[i] = WORDS.length;
       i++;
     }
-    if (hasErr) badRanges.push([startIdx, i]);
+    WORDS.push({ start: startIdx, end: i });
   }
-  return badRanges;
 }
+const TOTAL_WORDS = WORDS.length;
 
-function isInErrorWord(idx, ranges) {
-  for (const [s, e] of ranges) {
-    if (idx >= s && idx < e) return true;
-  }
-  return false;
-}
-
-function render() {
-  const v = ta.value;
-  const errWords = getErrorWords(v);
-  let html = "";
-
+// Build character spans once so every keystroke is O(changed range)
+const charSpans = new Array(TARGET.length);
+{
+  const frag = document.createDocumentFragment();
   for (let i = 0; i < TARGET.length; i++) {
     const c = TARGET[i];
-    const isCur = (i === v.length && !finished && isFocused);
-    let cls = [];
-
-    if (i < v.length) {
-      if (v[i] === c) {
-        cls.push("ok");
-        if (isInErrorWord(i, errWords)) cls.push("word-err");
-      } else {
-        cls.push("bad");
-      }
+    const sp = document.createElement("span");
+    if (c === "\n") {
+      sp.className = "ch nl";
+      const badge = document.createElement("span");
+      badge.className = "nl-badge";
+      badge.textContent = "↵";
+      sp.appendChild(badge);
+      sp.appendChild(document.createTextNode("\n"));
+    } else {
+      sp.className = c === " " ? "ch sp" : "ch";
+      sp.textContent = c;
     }
-    if (isCur) cls.push("cur");
-
-    let out = c === "\\n" ? '<span class="nl-badge">↵</span>\\n' : esc(c);
-    html += cls.length ? `<span class="${cls.join(" ")}">${out}</span>` : out;
+    charSpans[i] = sp;
+    frag.appendChild(sp);
   }
+  disp.appendChild(frag);
+}
 
-  disp.innerHTML = html;
+let start = null;
+let timer = null;
+let finished = false;
+let paused = false;
+let pausedAt = null;
+let isFocused = false;
+let isComposing = false;
+let totalKeys = 0;
+let correctKeys = 0;
+let prevLen = 0;
+let prevCurIdx = -1;
 
-  const typedWords = finished ? TOTAL_WORDS : countTypedWords(v);
-  $("progress").textContent = `${typedWords}/${TOTAL_WORDS}`;
-  $("words").textContent = typedWords;
+function applyFontSize(size, persist) {
+  fontSize = Math.max(MIN_FONT, Math.min(MAX_FONT, size));
+  disp.style.fontSize = fontSize + "px";
+  $("size-readout").textContent = fontSize + "px";
+  btnDec.disabled = fontSize <= MIN_FONT;
+  btnInc.disabled = fontSize >= MAX_FONT;
+  if (persist) {
+    try { localStorage.setItem(STORAGE_KEY, String(fontSize)); } catch (e) {}
+  }
+  scrollToCursor();
+  updateOverflowFade();
+}
 
-  const cur = disp.querySelector(".cur");
-  if (cur) {
-    const desiredTop = cur.offsetTop - disp.clientHeight * 0.35;
-    disp.scrollTop = Math.max(0, desiredTop);
+function pinCaretToEnd() {
+  const len = ta.value.length;
+  try { ta.setSelectionRange(len, len); } catch (e) {}
+}
+
+function focusInput() {
+  if (finished) return;
+  try { ta.focus({ preventScroll: true }); } catch (e) { ta.focus(); }
+  pinCaretToEnd();
+}
+
+function countCompletedWords(len) {
+  let lo = 0, hi = WORDS.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (WORDS[mid].end <= len) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+}
+
+function countErrors(v) {
+  let errs = 0;
+  for (let i = 0; i < v.length && i < TARGET.length; i++) {
+    if (v[i] !== TARGET[i]) errs++;
+  }
+  return errs;
+}
+
+function updateWordErr(wIdx, v) {
+  if (wIdx < 0 || wIdx >= WORDS.length) return;
+  const w = WORDS[wIdx];
+  let hasErr = false;
+  for (let j = w.start; j < w.end && j < v.length; j++) {
+    if (v[j] !== TARGET[j]) { hasErr = true; break; }
+  }
+  for (let j = w.start; j < w.end; j++) {
+    const sp = charSpans[j];
+    const shouldMark = hasErr && j < v.length && v[j] === TARGET[j];
+    sp.classList.toggle("word-err", shouldMark);
   }
 }
 
-function fmt(s) {
-  s = Math.floor(s);
+function updateCharRange(fromIdx, toIdx, v) {
+  const lo = Math.max(0, fromIdx);
+  const hi = Math.min(TARGET.length, toIdx);
+  const touchedWords = new Set();
+
+  for (let i = lo; i < hi; i++) {
+    const sp = charSpans[i];
+    if (i < v.length) {
+      const ok = v[i] === TARGET[i];
+      sp.classList.toggle("ok", ok);
+      sp.classList.toggle("bad", !ok);
+    } else {
+      sp.classList.remove("ok", "bad", "word-err");
+    }
+    const wIdx = wordOfChar[i];
+    if (wIdx !== -1) touchedWords.add(wIdx);
+  }
+
+  for (const wIdx of touchedWords) updateWordErr(wIdx, v);
+}
+
+function updateCursor(v) {
+  const nextCurIdx = (!finished && isFocused && v.length < TARGET.length) ? v.length : -1;
+  if (prevCurIdx !== -1 && prevCurIdx < charSpans.length && prevCurIdx !== nextCurIdx) {
+    charSpans[prevCurIdx].classList.remove("cur");
+  }
+  if (nextCurIdx !== -1) {
+    charSpans[nextCurIdx].classList.add("cur");
+  }
+  prevCurIdx = nextCurIdx;
+}
+
+function updateOverflowFade() {
+  const hasMore = (disp.scrollHeight - disp.scrollTop - disp.clientHeight) > 6;
+  textShell.classList.toggle("has-more", hasMore);
+}
+
+function scrollToCursor() {
+  if (!TARGET.length) { disp.scrollTop = 0; return; }
+  const idx = Math.min(ta.value.length, TARGET.length - 1);
+  const el = charSpans[idx];
+  if (!el) return;
+  const lineH = parseFloat(getComputedStyle(disp).lineHeight) || (fontSize * 1.62);
+  const desiredTop = Math.max(0, el.offsetTop - lineH);
+  disp.scrollTop = desiredTop;
+  updateOverflowFade();
+}
+
+function updateStatus(v) {
+  statusEl.className = "status-pill";
+  if (finished) {
+    statusEl.textContent = "Completed";
+    statusEl.classList.add("done");
+    return;
+  }
+  if (paused) {
+    statusEl.textContent = "Paused · Esc or type to resume";
+    statusEl.classList.add("warn");
+    return;
+  }
+  if (v.length === TARGET.length && v !== TARGET) {
+    const errs = countErrors(v);
+    statusEl.textContent = errs === 1
+      ? "1 mistake left · Backspace to fix"
+      : errs + " mistakes left · Backspace to fix";
+    statusEl.classList.add("err");
+    return;
+  }
+  if (!isFocused) {
+    statusEl.textContent = start ? "Click card to continue" : "Click to start typing";
+    return;
+  }
+  statusEl.classList.add("hidden");
+  statusEl.textContent = "";
+}
+
+function updatePauseButton() {
+  btnPause.disabled = !start || finished;
+  if (paused) {
+    btnPause.textContent = "▶ Resume";
+    btnPause.classList.add("is-paused");
+  } else {
+    btnPause.textContent = "⏸ Pause";
+    btnPause.classList.remove("is-paused");
+  }
+}
+
+function updateProgressUI(v) {
+  const doneWords = finished ? TOTAL_WORDS : countCompletedWords(v.length);
+  $("words").textContent = doneWords + "/" + TOTAL_WORDS;
+  const pct = TARGET.length ? Math.min(100, (v.length / TARGET.length) * 100) : 0;
+  progressFill.style.width = pct.toFixed(2) + "%";
+}
+
+function fmtTime(s) {
+  s = Math.max(0, Math.floor(s));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 }
 
-function stats() {
-  if (!start) return;
+function updateStats() {
+  if (!start) {
+    $("wpm").textContent = "–";
+    $("acc").textContent = "–";
+    $("time").textContent = "0:00";
+    return;
+  }
   const now = paused ? pausedAt : Date.now();
-  const secs = (now - start) / 1000;
+  const secs = Math.max(0, (now - start) / 1000);
   const v = ta.value;
   let good = 0;
   for (let i = 0; i < v.length && i < TARGET.length; i++) {
@@ -449,8 +874,16 @@ function stats() {
   }
   const mins = Math.max(secs, 1) / 60;
   $("wpm").textContent = Math.round((good / 5) / mins);
-  $("acc").textContent = (totalKeys ? Math.round(correctKeys / totalKeys * 100) : 100) + "%";
-  $("time").textContent = fmt(secs);
+  $("acc").textContent = (totalKeys ? Math.round((correctKeys / totalKeys) * 100) : 100) + "%";
+  $("time").textContent = fmtTime(secs);
+}
+
+function startTimerIfNeeded() {
+  if (!start && ta.value.length > 0) {
+    start = Date.now();
+    timer = setInterval(updateStats, 200);
+    updatePauseButton();
+  }
 }
 
 function pauseNow() {
@@ -458,9 +891,11 @@ function pauseNow() {
   paused = true;
   pausedAt = Date.now();
   clearInterval(timer);
+  timer = null;
   stage.classList.add("paused");
-  $("status").textContent = "⏸ Paused – click card & type to continue";
-  stats();
+  updatePauseButton();
+  updateStatus(ta.value);
+  updateStats();
 }
 
 function resumeNow() {
@@ -469,109 +904,247 @@ function resumeNow() {
   paused = false;
   pausedAt = null;
   stage.classList.remove("paused");
-  timer = setInterval(stats, 200);
-  $("status").textContent = "";
+  timer = setInterval(updateStats, 200);
+  updatePauseButton();
+  updateStatus(ta.value);
 }
 
-function resetNow() {
-  clearInterval(timer);
-  start = null; finished = false; paused = false; pausedAt = null;
-  totalKeys = 0; correctKeys = 0; prevLen = 0;
-  ta.value = ""; ta.disabled = false;
-  stage.classList.remove("paused");
-  $("wpm").textContent = "–"; $("acc").textContent = "–"; $("time").textContent = "0:00";
-  $("status").textContent = "";
-  $("done").style.display = "none";
-  disp.scrollTop = 0;
-  render();
-}
-
-function finish() {
+function finishSession() {
   finished = true;
+  paused = false;
+  pausedAt = null;
   isFocused = false;
-  stage.classList.remove("focused");
+  stage.classList.remove("focused", "paused");
   clearInterval(timer);
-  stats();
+  timer = null;
   ta.disabled = true;
-  $("status").textContent = "Completed";
-  const d = $("done");
-  d.style.display = "block";
-  d.textContent = "Done! Speed: " + $("wpm").textContent + " WPM, accuracy: "
-                  + $("acc").textContent + ", time: " + $("time").textContent + ".";
-  render();
+  updateStats();
+  updateProgressUI(ta.value);
+  updateCursor(ta.value);
+  updatePauseButton();
+  updateStatus(ta.value);
+  hintEl.style.display = "none";
+  doneEl.classList.add("visible");
+  doneSummaryEl.textContent =
+    "Done · " + $("wpm").textContent + " WPM · " +
+    $("acc").textContent + " accuracy · " +
+    $("time").textContent;
 }
+
+function resetNow(shouldFocus) {
+  clearInterval(timer);
+  timer = null;
+  start = null;
+  finished = false;
+  paused = false;
+  pausedAt = null;
+  isComposing = false;
+  totalKeys = 0;
+  correctKeys = 0;
+
+  const oldLen = prevLen;
+  ta.disabled = false;
+  ta.value = "";
+  prevLen = 0;
+
+  stage.classList.remove("paused");
+  hintEl.style.display = "";
+  doneEl.classList.remove("visible");
+
+  updateCharRange(0, Math.max(oldLen, 1), "");
+  disp.scrollTop = 0;
+  updateOverflowFade();
+  updateProgressUI("");
+  updateStats();
+  updatePauseButton();
+
+  if (shouldFocus) {
+    isFocused = true;
+    stage.classList.add("focused");
+    focusInput();
+  }
+  updateCursor("");
+  updateStatus("");
+}
+
+function handleValueChange(explicitKeyDelta) {
+  if (finished) return;
+  let v = ta.value;
+  if (v.length > TARGET.length) {
+    v = v.slice(0, TARGET.length);
+    ta.value = v;
+  }
+
+  if (v.length > 0 && paused) resumeNow();
+  startTimerIfNeeded();
+
+  if (v.length > prevLen) {
+    if (typeof explicitKeyDelta === "number") {
+      totalKeys += explicitKeyDelta;
+      correctKeys += explicitKeyDelta;
+    } else {
+      for (let i = prevLen; i < v.length; i++) {
+        totalKeys++;
+        if (v[i] === TARGET[i]) correctKeys++;
+      }
+    }
+  }
+
+  const fromIdx = Math.min(prevLen, v.length);
+  const toIdx = Math.max(prevLen, v.length);
+  prevLen = v.length;
+
+  updateCharRange(fromIdx, toIdx, v);
+  updateCursor(v);
+  updateProgressUI(v);
+  updateStatus(v);
+  updateStats();
+  scrollToCursor();
+  pinCaretToEnd();
+
+  if (v === TARGET && TARGET.length > 0) finishSession();
+}
+
+// Keep toolbar buttons from stealing focus while resizing font
+[btnDec, btnInc].forEach(btn => {
+  btn.addEventListener("mousedown", e => e.preventDefault());
+});
+
+btnDec.addEventListener("click", () => applyFontSize(fontSize - FONT_STEP, true));
+btnInc.addEventListener("click", () => applyFontSize(fontSize + FONT_STEP, true));
+
+btnPause.addEventListener("mousedown", e => e.preventDefault());
+btnPause.addEventListener("click", () => {
+  if (!start || finished) return;
+  if (paused) {
+    resumeNow();
+    focusInput();
+  } else {
+    pauseNow();
+  }
+});
+
+btnReset.addEventListener("mousedown", e => e.preventDefault());
+btnReset.addEventListener("click", () => resetNow(true));
+btnAgain.addEventListener("click", () => resetNow(true));
 
 stage.addEventListener("click", () => {
   if (finished) return;
-  isFocused = true;
-  stage.classList.add("focused");
-  ta.focus();
-  render();
+  if (paused) resumeNow();
+  focusInput();
 });
 
 ta.addEventListener("focus", () => {
   if (finished) return;
   isFocused = true;
   stage.classList.add("focused");
-  render();
+  pinCaretToEnd();
+  updateCursor(ta.value);
+  updateStatus(ta.value);
 });
 
 ta.addEventListener("blur", () => {
   isFocused = false;
   stage.classList.remove("focused");
-  render();
+  updateCursor(ta.value);
+  updateStatus(ta.value);
+});
+
+ta.addEventListener("keydown", e => {
+  // Keep Tab from moving focus away; also indent 4 spaces when line expects them
+  if (e.key === "Tab") {
+    e.preventDefault();
+    if (finished || isComposing) return;
+    const pos = ta.value.length;
+    if (TARGET.slice(pos, pos + 4) === "    ") {
+      const lineStart = TARGET.lastIndexOf("\n", pos - 1) + 1;
+      if (/^ *$/.test(TARGET.slice(lineStart, pos))) {
+        ta.value += "    ";
+        handleValueChange(1);
+      }
+    }
+    return;
+  }
+
+  // Block caret-moving keys & undo/redo so input always appends at the end
+  const navKeys = [
+    "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown",
+    "Home", "End", "PageUp", "PageDown"
+  ];
+  if (navKeys.includes(e.key)) {
+    e.preventDefault();
+    return;
+  }
+  if ((e.metaKey || e.ctrlKey) && ["z", "y", "a"].includes(e.key.toLowerCase())) {
+    e.preventDefault();
+    return;
+  }
+});
+
+ta.addEventListener("compositionstart", () => { isComposing = true; });
+ta.addEventListener("compositionend", () => {
+  isComposing = false;
+  handleValueChange();
 });
 
 ta.addEventListener("input", () => {
-  if (finished) return;
-  resumeNow();
-  let v = ta.value;
-  if (!start && v.length > 0) {
-    start = Date.now();
-    timer = setInterval(stats, 200);
-  }
-  if (v.length > TARGET.length) { v = v.slice(0, TARGET.length); ta.value = v; }
-  if (v.length > prevLen) {
-    for (let i = prevLen; i < v.length; i++) {
-      totalKeys++;
-      if (v[i] === TARGET[i]) correctKeys++;
-    }
-  }
-  prevLen = v.length;
-  render(); stats();
-  if (ta.value === TARGET) finish();
+  if (isComposing) return;
+  handleValueChange();
 });
 
 ta.addEventListener("paste", e => e.preventDefault());
-
-window.addEventListener("message", (event) => {
-  const data = event.data || {};
-  if (data.type === "TYPING_CMD") {
-    if (data.cmd === "pause") {
-      if (!paused) pauseNow();
-      else { resumeNow(); if (!finished) { isFocused = true; stage.classList.add("focused"); ta.focus(); render(); } }
-    } else if (data.cmd === "reset") {
-      resetNow();
+ta.addEventListener("drop", e => e.preventDefault());
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    if (!start || finished) return;
+    if (paused) {
+      resumeNow();
+      focusInput();
+    } else {
+      pauseNow();
     }
   }
 });
 
-render();
+window.addEventListener("resize", () => {
+  scrollToCursor();
+  updateOverflowFade();
+});
+
+applyFontSize(fontSize, false);
+updateProgressUI("");
+updatePauseButton();
+updateStatus("");
+updateOverflowFade();
+// Auto-focus when entering practice mode when allowed by browser
+setTimeout(() => { if (!finished) focusInput(); }, 60);
 </script>
+</body>
+</html>
 """
 
 
 def clean_text(raw: str) -> str:
-    raw = raw.replace("\r\n", "\n").replace("\r", "\n").replace("\t", "    ")
+    raw = (
+        raw.replace("\r\n", "\n")
+        .replace("\r", "\n")
+        .replace("\t", "    ")
+        .replace("\u00a0", " ")
+        .replace("\u2018", "'")
+        .replace("\u2019", "'")
+        .replace("\u201c", '"')
+        .replace("\u201d", '"')
+    )
     lines = [ln.rstrip() for ln in raw.split("\n")]
     return "\n".join(lines).strip("\n")
 
 
-def render_header(mode_label: str):
+def render_pad_header(mode_label: str):
     st.markdown(
         f"""
         <div class="app-header">
-          <div class="app-title">⌨️ Typing Practice</div>
+          <div class="app-title">⌨ Typing Practice</div>
           <div class="app-pill">{mode_label}</div>
         </div>
         """,
@@ -581,10 +1154,23 @@ def render_header(mode_label: str):
 
 def inject_live_pad_counter():
     components.html(
-        """
+        r"""
         <script>
         (function() {
           const parentDoc = window.parent.document;
+          function cleanText(raw) {
+            return (raw || '')
+              .replace(/\r\n/g, '\n')
+              .replace(/\r/g, '\n')
+              .replace(/\t/g, '    ')
+              .replace(/\u00a0/g, ' ')
+              .replace(/[\u2018\u2019]/g, "'")
+              .replace(/[\u201c\u201d]/g, '"')
+              .split('\n')
+              .map(l => l.replace(/\s+$/g, ''))
+              .join('\n')
+              .replace(/^\n+|\n+$/g, '');
+          }
           function bind() {
             const ta = parentDoc.querySelector('[data-testid="stTextArea"] textarea');
             const wordsEl = parentDoc.getElementById('live-words-count');
@@ -594,23 +1180,21 @@ def inject_live_pad_counter():
             ta.dataset.liveBound = '1';
 
             const update = () => {
-              const raw = ta.value || '';
-              const cleaned = raw.replace(/\\r\\n/g, '\\n').replace(/\\r/g, '\\n').replace(/\\t/g, '    ')
-                .split('\\n').map(l => l.replace(/\\s+$/g, '')).join('\\n').replace(/^\\n+|\\n+$/g, '');
+              const cleaned = cleanText(ta.value);
               const trimmed = cleaned.trim();
-              wordsEl.textContent = trimmed ? trimmed.split(/\\s+/).length : 0;
+              wordsEl.textContent = trimmed ? trimmed.split(/\s+/).length : 0;
               charsEl.textContent = cleaned.length;
             };
 
             ta.addEventListener('input', update);
+            ta.addEventListener('change', update);
             ta.addEventListener('paste', () => setTimeout(update, 0));
-            ta.addEventListener('keyup', update);
             update();
             return true;
           }
           let tries = 0;
           const id = setInterval(() => {
-            if (bind() || ++tries > 40) clearInterval(id);
+            if (bind() || ++tries > 50) clearInterval(id);
           }, 100);
         })();
         </script>
@@ -619,48 +1203,31 @@ def inject_live_pad_counter():
     )
 
 
-def dispatch_iframe_cmd(cmd: str):
-    st.session_state.cmd_seq += 1
-    st.session_state.last_cmd = cmd
-    components.html(
-        f"""
-        <script>
-        (function() {{
-          const frames = window.parent.document.querySelectorAll('iframe');
-          frames.forEach(f => {{
-            try {{
-              f.contentWindow.postMessage({{ type: 'TYPING_CMD', cmd: '{cmd}', seq: {st.session_state.cmd_seq} }}, '*');
-            }} catch (e) {{}}
-          }});
-        }})();
-        </script>
-        """,
-        height=0,
-    )
-
-
 def input_screen():
-    render_header("Text Pad")
+    render_pad_header("Text Pad")
     st.markdown(
-        '<div class="pad-sub">Paste any passage below to load it into the monospace typing card.</div>',
+        '<div class="pad-sub">Paste any passage or code below to load it into the typing card.</div>',
         unsafe_allow_html=True,
     )
 
     raw = st.text_area(
         "Your text",
         value=st.session_state.raw,
-        height=260,
-        placeholder="Paste your text here...",
+        height=280,
+        placeholder="Paste your text or code here...",
         label_visibility="collapsed",
+        key=f"pad_ta_{st.session_state.pad_ver}",
     )
 
     cleaned_preview = clean_text(raw)
     char_count = len(cleaned_preview)
     word_count = len(cleaned_preview.split()) if cleaned_preview.strip() else 0
 
-    col_btn, col_meta = st.columns([1, 3], vertical_alignment="center")
-    with col_btn:
+    col_start, col_clear, col_meta = st.columns([1.2, 0.9, 3.4], vertical_alignment="center")
+    with col_start:
         start_clicked = st.button("Practice →", type="primary", use_container_width=True)
+    with col_clear:
+        clear_clicked = st.button("Clear", use_container_width=True)
     with col_meta:
         st.markdown(
             f'<div class="pad-meta">'
@@ -672,58 +1239,45 @@ def input_screen():
 
     inject_live_pad_counter()
 
+    if clear_clicked:
+        st.session_state.raw = ""
+        st.session_state.text = ""
+        st.session_state.pad_ver += 1
+        st.rerun()
+
     if start_clicked:
         if len(cleaned_preview.strip()) < 5:
-            st.warning("Please paste a bit more text (at least a few words).")
+            st.warning("Please paste a bit more text (at least 5 characters).")
         else:
             st.session_state.raw = raw
             st.session_state.text = cleaned_preview
-            st.session_state.paused = False
             st.session_state.stage = "practice"
             st.rerun()
 
 
 def practice_screen():
-    render_header("Practice Mode")
-
-    c_back, c_minus, c_size, c_plus, c_spacer, c_pause, c_reset = st.columns(
-        [1.6, 0.55, 0.75, 0.55, 2.4, 1.0, 1.0],
-        vertical_alignment="center",
-    )
+    c_back, c_title = st.columns([1.5, 4.5], vertical_alignment="center")
     with c_back:
         if st.button("← Back to pad", use_container_width=True):
             st.session_state.stage = "input"
-            st.session_state.paused = False
             st.rerun()
-    with c_minus:
-        if st.button("−", key="font_dec", use_container_width=True, help="Decrease text size"):
-            st.session_state.font_size = max(18, st.session_state.font_size - 2)
-            st.rerun()
-    with c_size:
+    with c_title:
         st.markdown(
-            f'<div class="size-readout">{st.session_state.font_size}px</div>',
+            """
+            <div class="app-header-inline">
+              <div class="app-title">⌨ Typing Practice</div>
+              <div class="app-pill">Practice Mode</div>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
-    with c_plus:
-        if st.button("+", key="font_inc", use_container_width=True, help="Increase text size"):
-            st.session_state.font_size = min(46, st.session_state.font_size + 2)
-            st.rerun()
-    with c_pause:
-        pause_label = "▶ Resume" if st.session_state.paused else "⏸ Pause"
-        if st.button(pause_label, key="btn_pause", use_container_width=True):
-            st.session_state.paused = not st.session_state.paused
-            dispatch_iframe_cmd("pause")
-    with c_reset:
-        if st.button("⟲ Reset", key="btn_reset", use_container_width=True):
-            st.session_state.paused = False
-            dispatch_iframe_cmd("reset")
 
     payload = json.dumps(st.session_state.text).replace("</", "<\\/")
     html = (
         TYPING_HTML.replace("__TEXT__", payload)
         .replace("__FONT_SIZE__", str(st.session_state.font_size))
     )
-    components.html(html, height=540, scrolling=False)
+    components.html(html, height=565, scrolling=False)
 
 
 if st.session_state.stage == "input":
