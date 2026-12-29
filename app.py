@@ -10,6 +10,14 @@ if "text" not in st.session_state:
     st.session_state.text = ""
 if "raw" not in st.session_state:
     st.session_state.raw = ""
+if "font_size" not in st.session_state:
+    st.session_state.font_size = 30
+if "paused" not in st.session_state:
+    st.session_state.paused = False
+if "cmd_seq" not in st.session_state:
+    st.session_state.cmd_seq = 0
+if "last_cmd" not in st.session_state:
+    st.session_state.last_cmd = ""
 
 st.markdown(
     """
@@ -37,9 +45,9 @@ st.markdown(
       }
 
       .block-container {
-        max-width: 1040px !important;
-        padding-top: 2rem !important;
-        padding-bottom: 2rem !important;
+        max-width: 1080px !important;
+        padding-top: 1.5rem !important;
+        padding-bottom: 1.5rem !important;
       }
 
       h1, h2, h3, p, label, .stMarkdown {
@@ -54,8 +62,8 @@ st.markdown(
         background: var(--bg-card);
         border: 1px solid var(--border);
         border-radius: 14px;
-        padding: 16px 24px;
-        margin-bottom: 18px;
+        padding: 14px 22px;
+        margin-bottom: 14px;
         box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
       }
       .app-title {
@@ -85,7 +93,6 @@ st.markdown(
         font-size: 12px;
         color: var(--text-muted);
         align-items: center;
-        height: 100%;
       }
       .pad-meta span strong {
         color: var(--accent);
@@ -111,10 +118,11 @@ st.markdown(
         background-color: var(--bg-elev) !important;
         color: var(--text-main) !important;
         border: 1px solid #3c4047 !important;
-        border-radius: 10px !important;
+        border-radius: 9px !important;
         font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace !important;
         font-size: 13px !important;
-        padding: 8px 18px !important;
+        padding: 6px 14px !important;
+        white-space: nowrap !important;
         transition: background-color 0.15s ease, border-color 0.15s ease;
       }
       .stButton > button:hover {
@@ -130,6 +138,14 @@ st.markdown(
       .stButton > button[kind="primary"]:hover {
         background-color: #f0c538 !important;
         border-color: #f0c538 !important;
+      }
+
+      .size-readout {
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-muted);
+        padding-top: 6px;
+        user-select: none;
       }
 
       [data-testid="stAlert"] {
@@ -195,15 +211,6 @@ TYPING_HTML = """
     flex-direction: column;
     justify-content: center;
   }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    flex: 0 0 auto;
-  }
-  .row .btns { display: flex; gap: 8px; }
-  #status { font-size: 13px; color: #e5b828; }
 
   .stage {
     position: relative;
@@ -213,9 +220,19 @@ TYPING_HTML = """
     padding: 26px 32px 30px;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     cursor: text;
+    transition: border-color 0.15s ease;
   }
-  .stage.paused { opacity: 0.72; }
+  .stage.focused {
+    border-color: rgba(229, 184, 40, 0.55);
+  }
+  .stage.paused { opacity: 0.75; }
 
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
   .progress {
     font-size: 24px;
     font-weight: 600;
@@ -223,6 +240,12 @@ TYPING_HTML = """
     letter-spacing: 0.03em;
     line-height: 1.1;
   }
+  #status {
+    font-size: 12px;
+    color: #e5b828;
+    min-height: 16px;
+  }
+
   .ret-glyph {
     font-size: 18px;
     color: #5c6066;
@@ -233,9 +256,9 @@ TYPING_HTML = """
 
   .text {
     position: relative;
-    height: 156px;
+    height: 180px;
     overflow-y: hidden;
-    font-size: 30px;
+    font-size: __FONT_SIZE__px;
     line-height: 1.72;
     color: #5d6168;
     white-space: pre-wrap;
@@ -291,17 +314,6 @@ TYPING_HTML = """
     margin-top: 14px;
     text-align: center;
   }
-  button {
-    background: #2d3035;
-    color: #e2e5e9;
-    border: 1px solid #3c4047;
-    padding: 7px 14px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 13px;
-    font-family: inherit;
-  }
-  button:hover { background: #383c42; border-color: #525862; }
   #done {
     display: none;
     margin-top: 14px;
@@ -322,39 +334,43 @@ TYPING_HTML = """
 </div>
 
 <div class="wrap">
-  <div class="row">
-    <span id="status">Click the card and start typing</span>
-    <div class="btns">
-      <button id="pause" type="button">⏸ Pause</button>
-      <button id="reset" type="button">⟲ Reset</button>
-    </div>
-  </div>
-
   <div class="stage" id="stage">
-    <div class="progress" id="progress">0/0</div>
+    <div class="top-bar">
+      <div class="progress" id="progress">0/0</div>
+      <div id="status"></div>
+    </div>
     <div class="ret-glyph" title="Newline indicator">↵</div>
     <div class="text" id="text"></div>
-    <div class="hint">Click anywhere on the card to focus · Clock starts on first keystroke · Backspace fixes mistakes · Pause and type to resume</div>
+    <div class="hint">Click inside the card to type · Clock starts on first keystroke · Backspace fixes mistakes · Pause and type to resume</div>
   </div>
 
-  <textarea id="box" autofocus spellcheck="false" autocomplete="off"
+  <textarea id="box" spellcheck="false" autocomplete="off"
             autocapitalize="off" autocorrect="off"></textarea>
   <div id="done"></div>
 </div>
 
 <script>
 const TARGET = __TEXT__;
+const TOTAL_WORDS = TARGET.trim() ? TARGET.trim().split(/\\s+/).length : 0;
 const disp = document.getElementById("text");
 const stage = document.getElementById("stage");
 const ta = document.getElementById("box");
 const $ = id => document.getElementById(id);
 
 let start = null, timer = null, finished = false;
-let paused = false, pausedAt = null;
+let paused = false, pausedAt = null, isFocused = false;
 let totalKeys = 0, correctKeys = 0, prevLen = 0;
 
 function esc(c) {
   return c === "<" ? "&lt;" : c === ">" ? "&gt;" : c === "&" ? "&amp;" : c;
+}
+
+function countTypedWords(v) {
+  if (!v.trim()) return 0;
+  // Count completed words + 1 if currently mid-word
+  const endsWithSpace = /\\s$/.test(v);
+  const parts = v.trim().split(/\\s+/);
+  return endsWithSpace ? Math.min(parts.length, TOTAL_WORDS) : Math.min(parts.length, TOTAL_WORDS);
 }
 
 function getErrorWords(v) {
@@ -387,7 +403,7 @@ function render() {
 
   for (let i = 0; i < TARGET.length; i++) {
     const c = TARGET[i];
-    const isCur = (i === v.length && !finished);
+    const isCur = (i === v.length && !finished && isFocused);
     let cls = [];
 
     if (i < v.length) {
@@ -405,10 +421,10 @@ function render() {
   }
 
   disp.innerHTML = html;
-  $("progress").textContent = `${v.length}/${TARGET.length}`;
 
-  const t = v.trim();
-  $("words").textContent = t ? t.split(/\\s+/).length : 0;
+  const typedWords = finished ? TOTAL_WORDS : countTypedWords(v);
+  $("progress").textContent = `${typedWords}/${TOTAL_WORDS}`;
+  $("words").textContent = typedWords;
 
   const cur = disp.querySelector(".cur");
   if (cur) {
@@ -443,7 +459,7 @@ function pauseNow() {
   pausedAt = Date.now();
   clearInterval(timer);
   stage.classList.add("paused");
-  $("status").textContent = "⏸ Paused – start typing to continue";
+  $("status").textContent = "⏸ Paused – click card & type to continue";
   stats();
 }
 
@@ -454,11 +470,26 @@ function resumeNow() {
   pausedAt = null;
   stage.classList.remove("paused");
   timer = setInterval(stats, 200);
-  $("status").textContent = "Typing...";
+  $("status").textContent = "";
+}
+
+function resetNow() {
+  clearInterval(timer);
+  start = null; finished = false; paused = false; pausedAt = null;
+  totalKeys = 0; correctKeys = 0; prevLen = 0;
+  ta.value = ""; ta.disabled = false;
+  stage.classList.remove("paused");
+  $("wpm").textContent = "–"; $("acc").textContent = "–"; $("time").textContent = "0:00";
+  $("status").textContent = "";
+  $("done").style.display = "none";
+  disp.scrollTop = 0;
+  render();
 }
 
 function finish() {
   finished = true;
+  isFocused = false;
+  stage.classList.remove("focused");
   clearInterval(timer);
   stats();
   ta.disabled = true;
@@ -470,7 +501,26 @@ function finish() {
   render();
 }
 
-stage.addEventListener("click", () => { if (!finished) ta.focus(); });
+stage.addEventListener("click", () => {
+  if (finished) return;
+  isFocused = true;
+  stage.classList.add("focused");
+  ta.focus();
+  render();
+});
+
+ta.addEventListener("focus", () => {
+  if (finished) return;
+  isFocused = true;
+  stage.classList.add("focused");
+  render();
+});
+
+ta.addEventListener("blur", () => {
+  isFocused = false;
+  stage.classList.remove("focused");
+  render();
+});
 
 ta.addEventListener("input", () => {
   if (finished) return;
@@ -494,24 +544,19 @@ ta.addEventListener("input", () => {
 
 ta.addEventListener("paste", e => e.preventDefault());
 
-$("pause").addEventListener("click", (e) => { e.stopPropagation(); pauseNow(); ta.focus(); });
-
-$("reset").addEventListener("click", (e) => {
-  e.stopPropagation();
-  clearInterval(timer);
-  start = null; finished = false; paused = false; pausedAt = null;
-  totalKeys = 0; correctKeys = 0; prevLen = 0;
-  ta.value = ""; ta.disabled = false;
-  stage.classList.remove("paused");
-  $("wpm").textContent = "–"; $("acc").textContent = "–"; $("time").textContent = "0:00";
-  $("status").textContent = "Click the card and start typing";
-  $("done").style.display = "none";
-  disp.scrollTop = 0;
-  render(); ta.focus();
+window.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type === "TYPING_CMD") {
+    if (data.cmd === "pause") {
+      if (!paused) pauseNow();
+      else { resumeNow(); if (!finished) { isFocused = true; stage.classList.add("focused"); ta.focus(); render(); } }
+    } else if (data.cmd === "reset") {
+      resetNow();
+    }
+  }
 });
 
 render();
-ta.focus();
 </script>
 """
 
@@ -531,6 +576,66 @@ def render_header(mode_label: str):
         </div>
         """,
         unsafe_allow_html=True,
+    )
+
+
+def inject_live_pad_counter():
+    components.html(
+        """
+        <script>
+        (function() {
+          const parentDoc = window.parent.document;
+          function bind() {
+            const ta = parentDoc.querySelector('[data-testid="stTextArea"] textarea');
+            const wordsEl = parentDoc.getElementById('live-words-count');
+            const charsEl = parentDoc.getElementById('live-chars-count');
+            if (!ta || !wordsEl || !charsEl) return false;
+            if (ta.dataset.liveBound === '1') return true;
+            ta.dataset.liveBound = '1';
+
+            const update = () => {
+              const raw = ta.value || '';
+              const cleaned = raw.replace(/\\r\\n/g, '\\n').replace(/\\r/g, '\\n').replace(/\\t/g, '    ')
+                .split('\\n').map(l => l.replace(/\\s+$/g, '')).join('\\n').replace(/^\\n+|\\n+$/g, '');
+              const trimmed = cleaned.trim();
+              wordsEl.textContent = trimmed ? trimmed.split(/\\s+/).length : 0;
+              charsEl.textContent = cleaned.length;
+            };
+
+            ta.addEventListener('input', update);
+            ta.addEventListener('paste', () => setTimeout(update, 0));
+            ta.addEventListener('keyup', update);
+            update();
+            return true;
+          }
+          let tries = 0;
+          const id = setInterval(() => {
+            if (bind() || ++tries > 40) clearInterval(id);
+          }, 100);
+        })();
+        </script>
+        """,
+        height=0,
+    )
+
+
+def dispatch_iframe_cmd(cmd: str):
+    st.session_state.cmd_seq += 1
+    st.session_state.last_cmd = cmd
+    components.html(
+        f"""
+        <script>
+        (function() {{
+          const frames = window.parent.document.querySelectorAll('iframe');
+          frames.forEach(f => {{
+            try {{
+              f.contentWindow.postMessage({{ type: 'TYPING_CMD', cmd: '{cmd}', seq: {st.session_state.cmd_seq} }}, '*');
+            }} catch (e) {{}}
+          }});
+        }})();
+        </script>
+        """,
+        height=0,
     )
 
 
@@ -558,10 +663,14 @@ def input_screen():
         start_clicked = st.button("Practice →", type="primary", use_container_width=True)
     with col_meta:
         st.markdown(
-            f'<div class="pad-meta"><span><strong>{char_count}</strong> chars</span>'
-            f'<span><strong>{word_count}</strong> words</span></div>',
+            f'<div class="pad-meta">'
+            f'<span><strong id="live-words-count">{word_count}</strong> words</span>'
+            f'<span><strong id="live-chars-count">{char_count}</strong> chars</span>'
+            f'</div>',
             unsafe_allow_html=True,
         )
+
+    inject_live_pad_counter()
 
     if start_clicked:
         if len(cleaned_preview.strip()) < 5:
@@ -569,17 +678,52 @@ def input_screen():
         else:
             st.session_state.raw = raw
             st.session_state.text = cleaned_preview
+            st.session_state.paused = False
             st.session_state.stage = "practice"
             st.rerun()
 
 
 def practice_screen():
     render_header("Practice Mode")
-    if st.button("← Back to pad"):
-        st.session_state.stage = "input"
-        st.rerun()
+
+    c_back, c_minus, c_size, c_plus, c_spacer, c_pause, c_reset = st.columns(
+        [1.6, 0.55, 0.75, 0.55, 2.4, 1.0, 1.0],
+        vertical_alignment="center",
+    )
+    with c_back:
+        if st.button("← Back to pad", use_container_width=True):
+            st.session_state.stage = "input"
+            st.session_state.paused = False
+            st.rerun()
+    with c_minus:
+        if st.button("−", key="font_dec", use_container_width=True, help="Decrease text size"):
+            st.session_state.font_size = max(18, st.session_state.font_size - 2)
+            st.rerun()
+    with c_size:
+        st.markdown(
+            f'<div class="size-readout">{st.session_state.font_size}px</div>',
+            unsafe_allow_html=True,
+        )
+    with c_plus:
+        if st.button("+", key="font_inc", use_container_width=True, help="Increase text size"):
+            st.session_state.font_size = min(46, st.session_state.font_size + 2)
+            st.rerun()
+    with c_pause:
+        pause_label = "▶ Resume" if st.session_state.paused else "⏸ Pause"
+        if st.button(pause_label, key="btn_pause", use_container_width=True):
+            st.session_state.paused = not st.session_state.paused
+            dispatch_iframe_cmd("pause")
+    with c_reset:
+        if st.button("⟲ Reset", key="btn_reset", use_container_width=True):
+            st.session_state.paused = False
+            dispatch_iframe_cmd("reset")
+
     payload = json.dumps(st.session_state.text).replace("</", "<\\/")
-    components.html(TYPING_HTML.replace("__TEXT__", payload), height=540, scrolling=False)
+    html = (
+        TYPING_HTML.replace("__TEXT__", payload)
+        .replace("__FONT_SIZE__", str(st.session_state.font_size))
+    )
+    components.html(html, height=540, scrolling=False)
 
 
 if st.session_state.stage == "input":
