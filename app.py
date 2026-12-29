@@ -41,10 +41,13 @@ st.markdown(
         border-bottom: 1px solid #24272c;
       }
 
-      .block-container {
+      /* Extra top padding so Streamlit's top toolbar never overlaps the first row */
+      .block-container,
+      [data-testid="stMainBlockContainer"],
+      [data-testid="stAppViewBlockContainer"] {
         max-width: 1020px !important;
-        padding-top: 3.75rem !important;
-        padding-bottom: 1.25rem !important;
+        padding-top: 4.75rem !important;
+        padding-bottom: 1.5rem !important;
       }
 
       h1, h2, h3, p, label, .stMarkdown {
@@ -164,17 +167,23 @@ st.markdown(
         color: #18191b !important;
       }
 
-      /* Collapse zero-height helper iframes so they never add vertical gaps */
+      /* Collapse zero-height helper iframes without stopping script execution */
       [data-testid="stElementContainer"]:has(iframe[height="0"]),
       .element-container:has(iframe[height="0"]) {
-        display: none !important;
+        height: 0 !important;
+        min-height: 0 !important;
         margin: 0 !important;
         padding: 0 !important;
+        overflow: hidden !important;
+        position: absolute !important;
+        pointer-events: none !important;
       }
 
-      /* Keep Streamlit columns tightly aligned */
+      /* Keep Streamlit columns tightly aligned and above the iframe */
       [data-testid="stHorizontalBlock"] {
         align-items: center !important;
+        position: relative !important;
+        z-index: 5 !important;
       }
 
       [data-testid="stAlert"] {
@@ -214,7 +223,14 @@ TYPING_HTML = r"""
     padding: 2px 2px 10px;
   }
 
-  /* Controls toolbar — native HTML flex row so buttons never shift */
+  /* Practice view */
+  #practice-view {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  #practice-view.hidden { display: none; }
+
   .toolbar {
     display: flex;
     align-items: center;
@@ -303,6 +319,16 @@ TYPING_HTML = r"""
   .ctrl-btn:disabled {
     opacity: 0.42;
     cursor: not-allowed;
+  }
+  .ctrl-btn.primary {
+    background: #e5b828;
+    border-color: #e5b828;
+    color: #18191b;
+    font-weight: 600;
+  }
+  .ctrl-btn.primary:hover:not(:disabled) {
+    background: #f0c538;
+    border-color: #f0c538;
   }
   .ctrl-btn.is-paused {
     background: rgba(229, 184, 40, 0.14);
@@ -408,16 +434,6 @@ TYPING_HTML = r"""
     color: #f0c83c;
     background: rgba(229, 184, 40, 0.12);
     border-color: rgba(229, 184, 40, 0.35);
-  }
-  .status-pill.err {
-    color: #ff8591;
-    background: rgba(224, 82, 96, 0.14);
-    border-color: rgba(224, 82, 96, 0.40);
-  }
-  .status-pill.done {
-    color: #93e49c;
-    background: rgba(70, 175, 92, 0.14);
-    border-color: rgba(70, 175, 92, 0.38);
   }
 
   .text-shell {
@@ -542,78 +558,275 @@ TYPING_HTML = r"""
     user-select: none;
   }
 
-  .done-bar {
+  /* Monkeytype-inspired results view */
+  #results-view {
     display: none;
-    width: 100%;
-    height: 42px;
-    align-items: center;
+    flex-direction: column;
     justify-content: space-between;
-    gap: 12px;
-    padding: 0 12px;
-    border-radius: 10px;
-    background: rgba(54, 148, 76, 0.14);
-    border: 1px solid rgba(82, 185, 105, 0.36);
-    color: #a9ebb0;
-    font-size: 13px;
+    background: #222428;
+    border: 1px solid #31353c;
+    border-radius: 14px;
+    padding: 36px 36px 26px;
+    height: 540px;
   }
-  .done-bar.visible { display: flex; }
-  .done-summary { line-height: 1.35; }
-  .done-btn {
-    flex: 0 0 auto;
-    height: 32px;
-    padding: 0 14px;
+  #results-view.visible { display: flex; }
+
+  .res-top {
+    display: grid;
+    grid-template-columns: 195px minmax(0, 1fr);
+    gap: 28px;
+    align-items: center;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .res-hero {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .res-hero-item .res-hero-lbl {
+    font-size: 24px;
+    font-weight: 500;
+    color: #737882;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  .res-hero-item .res-hero-val {
+    font-size: 62px;
+    font-weight: 500;
+    color: #e5b828;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .res-chart-area {
+    position: relative;
+    height: 240px;
+    width: 100%;
+    min-width: 0;
+  }
+  #res-chart {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .chart-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: #18191b;
+    border: 1px solid #3c4048;
     border-radius: 8px;
-    border: 1px solid rgba(147, 228, 156, 0.45);
-    background: rgba(70, 175, 92, 0.22);
-    color: #d8f8dc;
-    font-family: inherit;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
+    padding: 7px 10px;
+    font-size: 11px;
+    line-height: 1.5;
+    color: #dcdfe4;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.08s ease;
+    z-index: 10;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  }
+  .chart-tooltip.visible { opacity: 1; }
+  .chart-tooltip .tt-t { color: #7f858f; margin-bottom: 2px; }
+  .chart-tooltip .tt-wpm { color: #e5b828; }
+  .chart-tooltip .tt-raw { color: #a0a6b0; }
+  .chart-tooltip .tt-err { color: #ff6b7a; }
+
+  .res-review-area {
+    display: none;
+    height: 240px;
+    overflow-y: auto;
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: #1b1d20;
+    border: 1px solid #2d3036;
+    font-size: 16px;
+    line-height: 1.7;
+    color: #dcdfe4;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .res-review-area.visible { display: block; }
+  .res-review-area .rv-bad {
+    color: #ff5c6c;
+    background: rgba(224, 82, 96, 0.24);
+    border-bottom: 2px solid #ff5c6c;
+    border-radius: 2px;
+  }
+  .res-review-area .rv-nl {
+    font-size: 0.72em;
+    color: #6c7482;
+  }
+  .res-review-area .rv-nl.rv-bad {
+    color: #ff5c6c;
+  }
+
+  .res-grid {
+    display: grid;
+    grid-template-columns: 0.9fr 0.95fr 0.75fr 1.45fr 1.1fr 0.95fr;
+    gap: 16px;
+    margin-top: 26px;
+    align-items: start;
+  }
+  .res-stat .rl {
+    font-size: 13px;
+    color: #737882;
+    line-height: 1.25;
+    margin-bottom: 5px;
     white-space: nowrap;
   }
-  .done-btn:hover { background: rgba(70, 175, 92, 0.34); }
+  .res-stat .rv {
+    font-size: clamp(20px, 2.7vw, 28px);
+    font-weight: 500;
+    color: #e5b828;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .res-stat .rv.rv-sm {
+    font-size: 15px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .res-stat .rv#res-chars {
+    font-size: clamp(16px, 2.1vw, 25px);
+  }
+  .res-stat .rsub {
+    font-size: 11px;
+    color: #6c717a;
+    margin-top: 4px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .res-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 28px;
+    padding-top: 18px;
+    border-top: 1px solid #2b2e34;
+  }
+
+  @media (max-width: 720px) {
+    #results-view {
+      padding: 24px 20px 20px;
+    }
+    .res-top {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .res-hero {
+      flex-direction: row;
+      gap: 32px;
+    }
+    .res-hero-item .res-hero-val { font-size: 46px; }
+    .res-chart-area, .res-review-area { height: 175px; }
+    .res-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 12px;
+      margin-top: 16px;
+    }
+    .res-stat .rv { font-size: 20px; }
+  }
 </style>
 </head>
 <body>
   <div class="app">
-    <div class="toolbar">
-      <div class="toolbar-group">
-        <div class="size-stepper" role="group" aria-label="Text size">
-          <button type="button" class="size-btn" id="btn-dec" title="Decrease text size" aria-label="Decrease text size">−</button>
-          <div class="size-readout" id="size-readout">__FONT_SIZE__px</div>
-          <button type="button" class="size-btn" id="btn-inc" title="Increase text size" aria-label="Increase text size">+</button>
+    <div id="practice-view">
+      <div class="toolbar">
+        <div class="toolbar-group">
+          <div class="size-stepper" role="group" aria-label="Text size">
+            <button type="button" class="size-btn" id="btn-dec" title="Decrease text size" aria-label="Decrease text size">−</button>
+            <div class="size-readout" id="size-readout">__FONT_SIZE__px</div>
+            <button type="button" class="size-btn" id="btn-inc" title="Increase text size" aria-label="Increase text size">+</button>
+          </div>
+        </div>
+        <div class="toolbar-group">
+          <button type="button" class="ctrl-btn" id="btn-pause" disabled title="Pause or resume (Esc)">⏸ Pause</button>
+          <button type="button" class="ctrl-btn reset-btn" id="btn-reset" title="Reset progress">⟲ Reset</button>
         </div>
       </div>
-      <div class="toolbar-group">
-        <button type="button" class="ctrl-btn" id="btn-pause" disabled title="Pause or resume (Esc)">⏸ Pause</button>
-        <button type="button" class="ctrl-btn reset-btn" id="btn-reset" title="Reset progress">⟲ Reset</button>
+
+      <div class="stats">
+        <div class="stat"><div class="l">Speed (WPM)</div><div class="v" id="wpm">–</div></div>
+        <div class="stat"><div class="l">Accuracy</div><div class="v" id="acc">–</div></div>
+        <div class="stat"><div class="l">Time</div><div class="v" id="time">0:00</div></div>
+        <div class="stat"><div class="l">Words</div><div class="v words-accent" id="words">0/0</div></div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="stage-status-row">
+          <div class="status-pill" id="status">Click to start typing</div>
+        </div>
+        <div class="text-shell" id="text-shell">
+          <div class="text" id="text"></div>
+        </div>
+        <textarea id="box" spellcheck="false" autocomplete="off"
+                  autocapitalize="off" autocorrect="off" aria-label="Typing input"></textarea>
+        <div class="stage-footer">
+          <div class="hint" id="hint">Esc to pause · Backspace optional · Mistakes won't stop completion</div>
+        </div>
       </div>
     </div>
 
-    <div class="stats">
-      <div class="stat"><div class="l">Speed (WPM)</div><div class="v" id="wpm">–</div></div>
-      <div class="stat"><div class="l">Accuracy</div><div class="v" id="acc">–</div></div>
-      <div class="stat"><div class="l">Time</div><div class="v" id="time">0:00</div></div>
-      <div class="stat"><div class="l">Words</div><div class="v words-accent" id="words">0/0</div></div>
-    </div>
-
-    <div class="stage" id="stage">
-      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-      <div class="stage-status-row">
-        <div class="status-pill" id="status">Click to start typing</div>
-      </div>
-      <div class="text-shell" id="text-shell">
-        <div class="text" id="text"></div>
-      </div>
-      <textarea id="box" spellcheck="false" autocomplete="off"
-                autocapitalize="off" autocorrect="off" aria-label="Typing input"></textarea>
-      <div class="stage-footer">
-        <div class="hint" id="hint">Esc to pause · Backspace fixes mistakes · Tab indents code</div>
-        <div class="done-bar" id="done">
-          <div class="done-summary" id="done-summary"></div>
-          <button type="button" class="done-btn" id="btn-again">Practice again</button>
+    <div id="results-view" aria-live="polite">
+      <div class="res-top">
+        <div class="res-hero">
+          <div class="res-hero-item">
+            <div class="res-hero-lbl">wpm</div>
+            <div class="res-hero-val" id="res-wpm">0</div>
+          </div>
+          <div class="res-hero-item">
+            <div class="res-hero-lbl">acc</div>
+            <div class="res-hero-val" id="res-acc">0%</div>
+          </div>
         </div>
+
+        <div class="res-chart-area" id="res-chart-area">
+          <svg id="res-chart" role="img" aria-label="Words per minute over time"></svg>
+          <div class="chart-tooltip" id="chart-tooltip"></div>
+        </div>
+        <div class="res-review-area" id="res-review-area"></div>
+      </div>
+
+      <div class="res-grid">
+        <div class="res-stat">
+          <div class="rl">test type</div>
+          <div class="rv rv-sm" id="res-type">custom</div>
+        </div>
+        <div class="res-stat">
+          <div class="rl">other</div>
+          <div class="rv rv-sm" id="res-other">–</div>
+        </div>
+        <div class="res-stat">
+          <div class="rl">raw</div>
+          <div class="rv" id="res-raw">0</div>
+        </div>
+        <div class="res-stat">
+          <div class="rl">characters</div>
+          <div class="rv" id="res-chars" title="correct / incorrect / extra / missed">0/0/0/0</div>
+        </div>
+        <div class="res-stat">
+          <div class="rl">consistency</div>
+          <div class="rv" id="res-consistency">100%</div>
+        </div>
+        <div class="res-stat">
+          <div class="rl">time</div>
+          <div class="rv" id="res-time">0s</div>
+          <div class="rsub" id="res-session">00:00:00 session</div>
+        </div>
+      </div>
+
+      <div class="res-actions">
+        <button type="button" class="ctrl-btn primary" id="btn-again">⟲ Practice again</button>
+        <button type="button" class="ctrl-btn" id="btn-review">Review text</button>
       </div>
     </div>
   </div>
@@ -626,6 +839,8 @@ const FONT_STEP = 2;
 const STORAGE_KEY = "typetrainer_font_size";
 
 const $ = id => document.getElementById(id);
+const practiceView = $("practice-view");
+const resultsView = $("results-view");
 const disp = $("text");
 const textShell = $("text-shell");
 const stage = $("stage");
@@ -635,11 +850,13 @@ const btnInc = $("btn-inc");
 const btnPause = $("btn-pause");
 const btnReset = $("btn-reset");
 const btnAgain = $("btn-again");
+const btnReview = $("btn-review");
 const statusEl = $("status");
-const hintEl = $("hint");
-const doneEl = $("done");
-const doneSummaryEl = $("done-summary");
 const progressFill = $("progress-fill");
+const resChartArea = $("res-chart-area");
+const resChartSvg = $("res-chart");
+const resTooltip = $("chart-tooltip");
+const resReviewArea = $("res-review-area");
 
 let fontSize = __FONT_SIZE__;
 try {
@@ -703,6 +920,13 @@ let correctKeys = 0;
 let prevLen = 0;
 let prevCurIdx = -1;
 
+// Per-second telemetry for results chart & consistency
+let samples = [];
+let lastSampleSec = 0;
+let errorsInCurrentSec = 0;
+let lastResultData = null;
+let reviewVisible = false;
+
 function applyFontSize(size, persist) {
   fontSize = Math.max(MIN_FONT, Math.min(MAX_FONT, size));
   disp.style.fontSize = fontSize + "px";
@@ -735,14 +959,6 @@ function countCompletedWords(len) {
     else hi = mid;
   }
   return lo;
-}
-
-function countErrors(v) {
-  let errs = 0;
-  for (let i = 0; i < v.length && i < TARGET.length; i++) {
-    if (v[i] !== TARGET[i]) errs++;
-  }
-  return errs;
 }
 
 function updateWordErr(wIdx, v) {
@@ -807,24 +1023,11 @@ function scrollToCursor() {
   updateOverflowFade();
 }
 
-function updateStatus(v) {
+function updateStatus() {
   statusEl.className = "status-pill";
-  if (finished) {
-    statusEl.textContent = "Completed";
-    statusEl.classList.add("done");
-    return;
-  }
   if (paused) {
     statusEl.textContent = "Paused · Esc or type to resume";
     statusEl.classList.add("warn");
-    return;
-  }
-  if (v.length === TARGET.length && v !== TARGET) {
-    const errs = countErrors(v);
-    statusEl.textContent = errs === 1
-      ? "1 mistake left · Backspace to fix"
-      : errs + " mistakes left · Backspace to fix";
-    statusEl.classList.add("err");
     return;
   }
   if (!isFocused) {
@@ -853,9 +1056,63 @@ function updateProgressUI(v) {
   progressFill.style.width = pct.toFixed(2) + "%";
 }
 
-function fmtTime(s) {
+function fmtClock(s) {
   s = Math.max(0, Math.floor(s));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+function fmtHMS(s) {
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(sec).padStart(2, "0");
+}
+
+function fmtDuration(s) {
+  s = Math.max(0, Math.round(s));
+  if (s < 60) return s + "s";
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return rem ? (m + "m " + rem + "s") : (m + "m");
+}
+
+function getActiveSecs() {
+  if (!start) return 0;
+  const now = paused ? pausedAt : Date.now();
+  return Math.max(0, (now - start) / 1000);
+}
+
+function computeSpeeds(v, secs) {
+  let correct = 0;
+  let incorrect = 0;
+  for (let i = 0; i < TARGET.length; i++) {
+    if (i < v.length) {
+      if (v[i] === TARGET[i]) correct++;
+      else incorrect++;
+    }
+  }
+  const mins = Math.max(secs, 0.5) / 60;
+  const wpm = Math.round((correct / 5) / mins);
+  const raw = Math.round((v.length / 5) / mins);
+  const acc = totalKeys ? Math.round((correctKeys / totalKeys) * 100) : 100;
+  return { correct, incorrect, wpm, raw, acc };
+}
+
+function recordSamplesIfDue(v, secs) {
+  if (paused || !start) return;
+  const wholeSec = Math.floor(secs);
+  while (lastSampleSec < wholeSec) {
+    lastSampleSec++;
+    const sp = computeSpeeds(v, lastSampleSec);
+    samples.push({
+      t: lastSampleSec,
+      wpm: sp.wpm,
+      raw: sp.raw,
+      errors: errorsInCurrentSec,
+    });
+    errorsInCurrentSec = 0;
+  }
 }
 
 function updateStats() {
@@ -865,17 +1122,13 @@ function updateStats() {
     $("time").textContent = "0:00";
     return;
   }
-  const now = paused ? pausedAt : Date.now();
-  const secs = Math.max(0, (now - start) / 1000);
+  const secs = getActiveSecs();
   const v = ta.value;
-  let good = 0;
-  for (let i = 0; i < v.length && i < TARGET.length; i++) {
-    if (v[i] === TARGET[i]) good++;
-  }
-  const mins = Math.max(secs, 1) / 60;
-  $("wpm").textContent = Math.round((good / 5) / mins);
-  $("acc").textContent = (totalKeys ? Math.round((correctKeys / totalKeys) * 100) : 100) + "%";
-  $("time").textContent = fmtTime(secs);
+  recordSamplesIfDue(v, secs);
+  const sp = computeSpeeds(v, Math.max(secs, 1));
+  $("wpm").textContent = sp.wpm;
+  $("acc").textContent = sp.acc + "%";
+  $("time").textContent = fmtClock(secs);
 }
 
 function startTimerIfNeeded() {
@@ -894,7 +1147,7 @@ function pauseNow() {
   timer = null;
   stage.classList.add("paused");
   updatePauseButton();
-  updateStatus(ta.value);
+  updateStatus();
   updateStats();
 }
 
@@ -906,29 +1159,419 @@ function resumeNow() {
   stage.classList.remove("paused");
   timer = setInterval(updateStats, 200);
   updatePauseButton();
-  updateStatus(ta.value);
+  updateStatus();
+}
+
+function computeConsistency(series) {
+  const vals = series.map(p => p.raw).filter(v => v >= 0);
+  if (vals.length <= 1) return vals.length && vals[0] === 0 ? 0 : 100;
+  const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+  if (mean <= 0) return 0;
+  const variance = vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length;
+  const sd = Math.sqrt(variance);
+  const cov = sd / mean;
+  const score = 100 * (1 - Math.tanh(cov + (cov ** 3) / 3));
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function downsampleSeries(series, maxPts) {
+  if (series.length <= maxPts) return series;
+  const out = [];
+  const step = (series.length - 1) / (maxPts - 1);
+  for (let i = 0; i < maxPts - 1; i++) {
+    const startI = Math.round(i * step);
+    const endI = Math.max(startI + 1, Math.round((i + 1) * step));
+    const slice = series.slice(startI, endI);
+    const last = slice[slice.length - 1];
+    const avgWpm = Math.round(slice.reduce((a, b) => a + b.wpm, 0) / slice.length);
+    const avgRaw = Math.round(slice.reduce((a, b) => a + b.raw, 0) / slice.length);
+    const sumErr = slice.reduce((a, b) => a + b.errors, 0);
+    out.push({ t: last.t, wpm: avgWpm, raw: avgRaw, errors: sumErr });
+  }
+  out.push(series[series.length - 1]);
+  return out;
+}
+
+// Smooth Catmull-Rom spline converted to SVG cubic Bezier path
+function smoothPath(pts) {
+  if (!pts.length) return "";
+  if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[Math.min(pts.length - 1, i + 2)];
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+  }
+  return d;
+}
+
+function niceStep(maxVal, targetLines) {
+  const rough = Math.max(maxVal, 10) / targetLines;
+  const steps = [10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200];
+  for (const s of steps) {
+    if (s >= rough) return s;
+  }
+  return Math.ceil(rough / 50) * 50;
+}
+
+function svgEl(tag, attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+  return el;
+}
+
+function renderResultsChart(rawSeries) {
+  const rect = resChartArea.getBoundingClientRect();
+  const W = Math.max(320, Math.floor(rect.width || 660));
+  const H = Math.max(160, Math.floor(rect.height || 240));
+  resChartSvg.innerHTML = "";
+  resChartSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+  const series = downsampleSeries(rawSeries, 36);
+  const padL = 52;
+  const padR = 38;
+  const padT = 14;
+  const padB = 30;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const maxSpeedRaw = Math.max(
+    1,
+    ...series.map(p => Math.max(p.wpm, p.raw))
+  );
+  const yStep = niceStep(maxSpeedRaw, 3);
+  const yMax = Math.max(yStep * 3, Math.ceil(maxSpeedRaw / yStep) * yStep);
+  const maxErr = Math.max(0, ...series.map(p => p.errors));
+
+  const tMin = series[0].t;
+  const tMax = Math.max(tMin + 0.1, series[series.length - 1].t);
+
+  const xOf = t => padL + ((t - tMin) / (tMax - tMin)) * plotW;
+  const yOf = val => padT + plotH - (Math.max(0, Math.min(yMax, val)) / yMax) * plotH;
+  const yErrOf = err => {
+    const eTop = Math.max(maxErr, 1);
+    return padT + plotH - (err / eTop) * (plotH * 0.85);
+  };
+
+  // Horizontal grid + left Y labels
+  for (let val = 0; val <= yMax; val += yStep) {
+    const y = yOf(val);
+    resChartSvg.appendChild(svgEl("line", {
+      x1: padL, y1: y, x2: W - padR, y2: y,
+      stroke: "#30333a", "stroke-width": 1,
+    }));
+    const lbl = svgEl("text", {
+      x: padL - 10, y: y + 4,
+      fill: "#6c717a", "font-size": 11,
+      "text-anchor": "end", "font-family": "inherit",
+    });
+    lbl.textContent = String(val);
+    resChartSvg.appendChild(lbl);
+  }
+
+  // Right Y error ticks when errors occurred
+  if (maxErr > 0) {
+    const errTicks = maxErr <= 3
+      ? Array.from({ length: maxErr + 1 }, (_, i) => i)
+      : [0, Math.ceil(maxErr / 2), maxErr];
+    for (const et of errTicks) {
+      const y = et === 0 ? yOf(0) : yErrOf(et);
+      const lbl = svgEl("text", {
+        x: W - padR + 8, y: y + 4,
+        fill: "#6c717a", "font-size": 10,
+        "text-anchor": "start", "font-family": "inherit",
+      });
+      lbl.textContent = String(et);
+      resChartSvg.appendChild(lbl);
+    }
+  }
+
+  // Vertical grid + X labels
+  const labelIndices = new Set();
+  if (series.length <= 9) {
+    for (let i = 0; i < series.length; i++) labelIndices.add(i);
+  } else {
+    const stride = Math.ceil((series.length - 1) / 6);
+    for (let i = 0; i < series.length - 1; i += stride) labelIndices.add(i);
+    labelIndices.add(series.length - 1);
+  }
+  const lastX = xOf(series[series.length - 1].t);
+  for (const idx of labelIndices) {
+    const pt = series[idx];
+    const x = xOf(pt.t);
+    if (idx !== series.length - 1 && (lastX - x) < 38) continue;
+    resChartSvg.appendChild(svgEl("line", {
+      x1: x, y1: padT, x2: x, y2: padT + plotH,
+      stroke: "#2b2e34", "stroke-width": 1,
+    }));
+    const tLabel = Number.isInteger(pt.t) ? String(pt.t) : pt.t.toFixed(2).replace(/\.?0+$/, "");
+    const lbl = svgEl("text", {
+      x, y: padT + plotH + 19,
+      fill: "#6c717a", "font-size": 11,
+      "text-anchor": "middle", "font-family": "inherit",
+    });
+    lbl.textContent = tLabel;
+    resChartSvg.appendChild(lbl);
+  }
+
+  // Rotated axis titles
+  const leftTitle = svgEl("text", {
+    x: 13, y: padT + plotH / 2,
+    fill: "#6c717a", "font-size": 12,
+    "text-anchor": "middle",
+    transform: `rotate(-90 13 ${padT + plotH / 2})`,
+    "font-family": "inherit",
+  });
+  leftTitle.textContent = "Words per Minute";
+  resChartSvg.appendChild(leftTitle);
+
+  const rightTitle = svgEl("text", {
+    x: W - 10, y: padT + plotH / 2,
+    fill: "#6c717a", "font-size": 12,
+    "text-anchor": "middle",
+    transform: `rotate(90 ${W - 10} ${padT + plotH / 2})`,
+    "font-family": "inherit",
+  });
+  rightTitle.textContent = "Errors";
+  resChartSvg.appendChild(rightTitle);
+
+  // Build points
+  const rawPts = series.map(p => ({ x: xOf(p.t), y: yOf(p.raw), data: p }));
+  const wpmPts = series.map(p => ({ x: xOf(p.t), y: yOf(p.wpm), data: p }));
+
+  // Subtle fill under yellow WPM line
+  const wpmPathStr = smoothPath(wpmPts);
+  const areaPathStr =
+    `${wpmPathStr} L ${wpmPts[wpmPts.length - 1].x.toFixed(2)} ${(padT + plotH).toFixed(2)}` +
+    ` L ${wpmPts[0].x.toFixed(2)} ${(padT + plotH).toFixed(2)} Z`;
+  const defs = svgEl("defs");
+  const grad = svgEl("linearGradient", { id: "wpmGrad", x1: "0", y1: "0", x2: "0", y2: "1" });
+  grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#e5b828", "stop-opacity": "0.10" }));
+  grad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#e5b828", "stop-opacity": "0.0" }));
+  defs.appendChild(grad);
+  resChartSvg.appendChild(defs);
+  resChartSvg.appendChild(svgEl("path", { d: areaPathStr, fill: "url(#wpmGrad)" }));
+
+  // Raw WPM grey curve
+  resChartSvg.appendChild(svgEl("path", {
+    d: smoothPath(rawPts),
+    fill: "none",
+    stroke: "#727780",
+    "stroke-width": 2.4,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  }));
+
+  // Net WPM yellow curve
+  resChartSvg.appendChild(svgEl("path", {
+    d: wpmPathStr,
+    fill: "none",
+    stroke: "#e5b828",
+    "stroke-width": 2.8,
+    "stroke-linecap": "round",
+    "stroke-linejoin": "round",
+  }));
+
+  // Data dots
+  if (series.length <= 24) {
+    for (const p of rawPts) {
+      resChartSvg.appendChild(svgEl("circle", {
+        cx: p.x, cy: p.y, r: 3, fill: "#727780",
+      }));
+    }
+    for (const p of wpmPts) {
+      resChartSvg.appendChild(svgEl("circle", {
+        cx: p.x, cy: p.y, r: 3.2, fill: "#e5b828",
+      }));
+    }
+  }
+
+  // Error cross markers
+  for (const p of series) {
+    if (p.errors > 0) {
+      const ex = xOf(p.t);
+      const ey = yErrOf(p.errors);
+      const r = 4;
+      resChartSvg.appendChild(svgEl("line", {
+        x1: ex - r, y1: ey - r, x2: ex + r, y2: ey + r,
+        stroke: "#ff5c6c", "stroke-width": 1.9, "stroke-linecap": "round",
+      }));
+      resChartSvg.appendChild(svgEl("line", {
+        x1: ex + r, y1: ey - r, x2: ex - r, y2: ey + r,
+        stroke: "#ff5c6c", "stroke-width": 1.9, "stroke-linecap": "round",
+      }));
+    }
+  }
+
+  // Hover indicator elements
+  const hoverLine = svgEl("line", {
+    x1: 0, y1: padT, x2: 0, y2: padT + plotH,
+    stroke: "rgba(229, 184, 40, 0.35)", "stroke-width": 1,
+    "stroke-dasharray": "3 3", visibility: "hidden",
+  });
+  const hoverDotWpm = svgEl("circle", {
+    cx: 0, cy: 0, r: 5, fill: "#e5b828", stroke: "#18191b", "stroke-width": 1.5, visibility: "hidden",
+  });
+  const hoverDotRaw = svgEl("circle", {
+    cx: 0, cy: 0, r: 4, fill: "#8f949e", stroke: "#18191b", "stroke-width": 1.5, visibility: "hidden",
+  });
+  resChartSvg.appendChild(hoverLine);
+  resChartSvg.appendChild(hoverDotRaw);
+  resChartSvg.appendChild(hoverDotWpm);
+
+  // Interactive hit area
+  const hit = svgEl("rect", {
+    x: padL, y: padT, width: plotW, height: plotH, fill: "transparent",
+  });
+  hit.addEventListener("mousemove", e => {
+    const sr = resChartSvg.getBoundingClientRect();
+    const mx = ((e.clientX - sr.left) / sr.width) * W;
+    let best = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < wpmPts.length; i++) {
+      const dist = Math.abs(wpmPts[i].x - mx);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    }
+    const wp = wpmPts[best];
+    const rp = rawPts[best];
+    const d = wp.data;
+    hoverLine.setAttribute("x1", wp.x);
+    hoverLine.setAttribute("x2", wp.x);
+    hoverLine.setAttribute("visibility", "visible");
+    hoverDotWpm.setAttribute("cx", wp.x);
+    hoverDotWpm.setAttribute("cy", wp.y);
+    hoverDotWpm.setAttribute("visibility", "visible");
+    hoverDotRaw.setAttribute("cx", rp.x);
+    hoverDotRaw.setAttribute("cy", rp.y);
+    hoverDotRaw.setAttribute("visibility", "visible");
+
+    const tStr = Number.isInteger(d.t) ? (d.t + "s") : (d.t.toFixed(2) + "s");
+    resTooltip.innerHTML =
+      `<div class="tt-t">sec ${tStr}</div>` +
+      `<div class="tt-wpm">wpm: ${d.wpm}</div>` +
+      `<div class="tt-raw">raw: ${d.raw}</div>` +
+      `<div class="tt-err">errors: ${d.errors}</div>`;
+    resTooltip.classList.add("visible");
+
+    const pxLeft = (wp.x / W) * sr.width;
+    const tipX = pxLeft > sr.width * 0.7 ? (pxLeft - 110) : (pxLeft + 14);
+    const tipY = Math.max(4, Math.min(sr.height - 86, ((wp.y / H) * sr.height) - 24));
+    resTooltip.style.left = Math.max(4, tipX) + "px";
+    resTooltip.style.top = tipY + "px";
+  });
+  hit.addEventListener("mouseleave", () => {
+    hoverLine.setAttribute("visibility", "hidden");
+    hoverDotWpm.setAttribute("visibility", "hidden");
+    hoverDotRaw.setAttribute("visibility", "hidden");
+    resTooltip.classList.remove("visible");
+  });
+  resChartSvg.appendChild(hit);
+}
+
+function renderReviewText(v) {
+  resReviewArea.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < TARGET.length; i++) {
+    const c = TARGET[i];
+    const ok = i < v.length && v[i] === c;
+    if (c === "\n") {
+      const sp = document.createElement("span");
+      sp.className = ok ? "rv-nl" : "rv-nl rv-bad";
+      sp.textContent = "↵";
+      frag.appendChild(sp);
+      frag.appendChild(document.createTextNode("\n"));
+    } else {
+      const sp = document.createElement("span");
+      if (!ok) sp.className = "rv-bad";
+      sp.textContent = c === " " && !ok ? "·" : c;
+      frag.appendChild(sp);
+    }
+  }
+  resReviewArea.appendChild(frag);
 }
 
 function finishSession() {
+  if (finished) return;
+  const secs = Math.max(getActiveSecs(), 0.2);
+  const v = ta.value;
+  recordSamplesIfDue(v, secs);
+  const finalStats = computeSpeeds(v, secs);
+
+  // Append exact final sample
+  const endT = Number(secs.toFixed(2));
+  if (!samples.length || (endT - samples[samples.length - 1].t) > 0.05) {
+    samples.push({
+      t: endT,
+      wpm: finalStats.wpm,
+      raw: finalStats.raw,
+      errors: errorsInCurrentSec,
+    });
+  } else {
+    samples[samples.length - 1].errors += errorsInCurrentSec;
+    samples[samples.length - 1].wpm = finalStats.wpm;
+    samples[samples.length - 1].raw = finalStats.raw;
+    samples[samples.length - 1].t = endT;
+  }
+  errorsInCurrentSec = 0;
+
+  // Ensure chart always has at least 2 points
+  const chartSeries = samples.length === 1
+    ? [{ t: 0, wpm: samples[0].wpm, raw: samples[0].raw, errors: 0 }, samples[0]]
+    : samples.slice();
+
+  const consistency = computeConsistency(chartSeries);
+
   finished = true;
   paused = false;
   pausedAt = null;
   isFocused = false;
+  reviewVisible = false;
   stage.classList.remove("focused", "paused");
   clearInterval(timer);
   timer = null;
   ta.disabled = true;
+
   updateStats();
-  updateProgressUI(ta.value);
-  updateCursor(ta.value);
+  updateProgressUI(v);
+  updateCursor(v);
   updatePauseButton();
-  updateStatus(ta.value);
-  hintEl.style.display = "none";
-  doneEl.classList.add("visible");
-  doneSummaryEl.textContent =
-    "Done · " + $("wpm").textContent + " WPM · " +
-    $("acc").textContent + " accuracy · " +
-    $("time").textContent;
+
+  // Populate Monkeytype-style results view
+  $("res-wpm").textContent = finalStats.wpm;
+  $("res-acc").textContent = finalStats.acc + "%";
+  $("res-raw").textContent = finalStats.raw;
+  $("res-chars").textContent = `${finalStats.correct}/${finalStats.incorrect}/0/0`;
+  $("res-consistency").textContent = consistency + "%";
+  $("res-time").textContent = fmtDuration(secs);
+  $("res-session").textContent = fmtHMS(secs) + " session";
+
+  const otherEl = $("res-other");
+  if (secs < 5) {
+    otherEl.innerHTML = "invalid<br>too short";
+  } else if (finalStats.incorrect > 0) {
+    otherEl.textContent = finalStats.incorrect === 1
+      ? "1 unfixed"
+      : `${finalStats.incorrect} unfixed`;
+  } else {
+    otherEl.textContent = "clean";
+  }
+
+  resChartArea.style.display = "";
+  resReviewArea.classList.remove("visible");
+  btnReview.textContent = "Review text";
+  renderReviewText(v);
+
+  lastResultData = { chartSeries, typed: v };
+
+  practiceView.classList.add("hidden");
+  resultsView.classList.add("visible");
+  requestAnimationFrame(() => renderResultsChart(chartSeries));
 }
 
 function resetNow(shouldFocus) {
@@ -941,15 +1584,24 @@ function resetNow(shouldFocus) {
   isComposing = false;
   totalKeys = 0;
   correctKeys = 0;
+  samples = [];
+  lastSampleSec = 0;
+  errorsInCurrentSec = 0;
+  lastResultData = null;
+  reviewVisible = false;
 
   const oldLen = prevLen;
   ta.disabled = false;
   ta.value = "";
   prevLen = 0;
 
+  resultsView.classList.remove("visible");
+  practiceView.classList.remove("hidden");
   stage.classList.remove("paused");
-  hintEl.style.display = "";
-  doneEl.classList.remove("visible");
+  resChartArea.style.display = "";
+  resReviewArea.classList.remove("visible");
+  btnReview.textContent = "Review text";
+  resTooltip.classList.remove("visible");
 
   updateCharRange(0, Math.max(oldLen, 1), "");
   disp.scrollTop = 0;
@@ -964,7 +1616,7 @@ function resetNow(shouldFocus) {
     focusInput();
   }
   updateCursor("");
-  updateStatus("");
+  updateStatus();
 }
 
 function handleValueChange(explicitKeyDelta) {
@@ -986,6 +1638,7 @@ function handleValueChange(explicitKeyDelta) {
       for (let i = prevLen; i < v.length; i++) {
         totalKeys++;
         if (v[i] === TARGET[i]) correctKeys++;
+        else errorsInCurrentSec++;
       }
     }
   }
@@ -997,12 +1650,13 @@ function handleValueChange(explicitKeyDelta) {
   updateCharRange(fromIdx, toIdx, v);
   updateCursor(v);
   updateProgressUI(v);
-  updateStatus(v);
+  updateStatus();
   updateStats();
   scrollToCursor();
   pinCaretToEnd();
 
-  if (v === TARGET && TARGET.length > 0) finishSession();
+  // Finish as soon as the user reaches the end, even with uncorrected mistakes
+  if (v.length >= TARGET.length && TARGET.length > 0) finishSession();
 }
 
 // Keep toolbar buttons from stealing focus while resizing font
@@ -1028,6 +1682,21 @@ btnReset.addEventListener("mousedown", e => e.preventDefault());
 btnReset.addEventListener("click", () => resetNow(true));
 btnAgain.addEventListener("click", () => resetNow(true));
 
+btnReview.addEventListener("click", () => {
+  if (!finished || !lastResultData) return;
+  reviewVisible = !reviewVisible;
+  if (reviewVisible) {
+    resChartArea.style.display = "none";
+    resReviewArea.classList.add("visible");
+    btnReview.textContent = "Show graph";
+  } else {
+    resReviewArea.classList.remove("visible");
+    resChartArea.style.display = "";
+    btnReview.textContent = "Review text";
+    renderResultsChart(lastResultData.chartSeries);
+  }
+});
+
 stage.addEventListener("click", () => {
   if (finished) return;
   if (paused) resumeNow();
@@ -1040,14 +1709,14 @@ ta.addEventListener("focus", () => {
   stage.classList.add("focused");
   pinCaretToEnd();
   updateCursor(ta.value);
-  updateStatus(ta.value);
+  updateStatus();
 });
 
 ta.addEventListener("blur", () => {
   isFocused = false;
   stage.classList.remove("focused");
   updateCursor(ta.value);
-  updateStatus(ta.value);
+  updateStatus();
 });
 
 ta.addEventListener("keydown", e => {
@@ -1094,6 +1763,7 @@ ta.addEventListener("input", () => {
 
 ta.addEventListener("paste", e => e.preventDefault());
 ta.addEventListener("drop", e => e.preventDefault());
+
 window.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     e.preventDefault();
@@ -1108,16 +1778,19 @@ window.addEventListener("keydown", e => {
 });
 
 window.addEventListener("resize", () => {
-  scrollToCursor();
-  updateOverflowFade();
+  if (finished && lastResultData && !reviewVisible) {
+    renderResultsChart(lastResultData.chartSeries);
+  } else {
+    scrollToCursor();
+    updateOverflowFade();
+  }
 });
 
 applyFontSize(fontSize, false);
 updateProgressUI("");
 updatePauseButton();
-updateStatus("");
+updateStatus();
 updateOverflowFade();
-// Auto-focus when entering practice mode when allowed by browser
 setTimeout(() => { if (!finished) focusInput(); }, 60);
 </script>
 </body>
@@ -1138,6 +1811,16 @@ def clean_text(raw: str) -> str:
     )
     lines = [ln.rstrip() for ln in raw.split("\n")]
     return "\n".join(lines).strip("\n")
+
+
+def go_to_input():
+    st.session_state.stage = "input"
+
+
+def clear_pad():
+    st.session_state.raw = ""
+    st.session_state.text = ""
+    st.session_state.pad_ver += 1
 
 
 def render_pad_header(mode_label: str):
@@ -1225,9 +1908,9 @@ def input_screen():
 
     col_start, col_clear, col_meta = st.columns([1.2, 0.9, 3.4], vertical_alignment="center")
     with col_start:
-        start_clicked = st.button("Practice →", type="primary", use_container_width=True)
+        start_clicked = st.button("Practice →", key="btn_start", type="primary", use_container_width=True)
     with col_clear:
-        clear_clicked = st.button("Clear", use_container_width=True)
+        st.button("Clear", key="btn_clear", on_click=clear_pad, use_container_width=True)
     with col_meta:
         st.markdown(
             f'<div class="pad-meta">'
@@ -1238,12 +1921,6 @@ def input_screen():
         )
 
     inject_live_pad_counter()
-
-    if clear_clicked:
-        st.session_state.raw = ""
-        st.session_state.text = ""
-        st.session_state.pad_ver += 1
-        st.rerun()
 
     if start_clicked:
         if len(cleaned_preview.strip()) < 5:
@@ -1256,11 +1933,9 @@ def input_screen():
 
 
 def practice_screen():
-    c_back, c_title = st.columns([1.5, 4.5], vertical_alignment="center")
+    c_back, c_title = st.columns([1.6, 4.4], vertical_alignment="center")
     with c_back:
-        if st.button("← Back to pad", use_container_width=True):
-            st.session_state.stage = "input"
-            st.rerun()
+        st.button("← Back to pad", key="btn_back", on_click=go_to_input, use_container_width=True)
     with c_title:
         st.markdown(
             """
