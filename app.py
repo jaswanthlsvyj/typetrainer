@@ -11,7 +11,6 @@ if "text" not in st.session_state:
 if "raw" not in st.session_state:
     st.session_state.raw = ""
 
-# Global theme matching the 1st screenshot (slate-charcoal monospace, gold accents, crisp cards)
 st.markdown(
     """
     <style>
@@ -24,9 +23,7 @@ st.markdown(
         --border: #32353b;
         --text-main: #dcdfe4;
         --text-muted: #7c818a;
-        --text-dim: #5d6168;
         --accent: #e5b828;
-        --err: #ff5c6c;
       }
 
       .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
@@ -77,46 +74,39 @@ st.markdown(
         border-radius: 999px;
       }
 
-      .pad-card {
-        background: var(--bg-card);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 24px 28px;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      }
       .pad-sub {
         color: var(--text-muted) !important;
         font-size: 13px;
-        margin-bottom: 14px;
+        margin-bottom: 10px;
       }
       .pad-meta {
         display: flex;
         gap: 18px;
         font-size: 12px;
         color: var(--text-muted);
-        margin-top: 10px;
+        align-items: center;
+        height: 100%;
       }
       .pad-meta span strong {
         color: var(--accent);
       }
 
-      /* Streamlit TextArea */
       [data-testid="stTextArea"] textarea {
-        background-color: #1c1e21 !important;
+        background-color: var(--bg-card) !important;
         color: var(--text-main) !important;
-        border: 1px solid #3a3e46 !important;
-        border-radius: 12px !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 14px !important;
         font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace !important;
         font-size: 15px !important;
         line-height: 1.65 !important;
-        padding: 16px 18px !important;
+        padding: 18px 20px !important;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32) !important;
       }
       [data-testid="stTextArea"] textarea:focus {
         border-color: var(--accent) !important;
         box-shadow: 0 0 0 1px var(--accent) !important;
       }
 
-      /* Streamlit Buttons */
       .stButton > button {
         background-color: var(--bg-elev) !important;
         color: var(--text-main) !important;
@@ -142,7 +132,6 @@ st.markdown(
         border-color: #f0c538 !important;
       }
 
-      /* Alerts */
       [data-testid="stAlert"] {
         background-color: rgba(229, 184, 40, 0.1) !important;
         border: 1px solid rgba(229, 184, 40, 0.35) !important;
@@ -547,7 +536,6 @@ def render_header(mode_label: str):
 
 def input_screen():
     render_header("Text Pad")
-    st.markdown('<div class="pad-card">', unsafe_allow_html=True)
     st.markdown(
         '<div class="pad-sub">Paste any passage below to load it into the monospace typing card.</div>',
         unsafe_allow_html=True,
@@ -558,7 +546,7 @@ def input_screen():
         value=st.session_state.raw,
         height=260,
         placeholder="Paste your text here...",
-        label_collapsed=True if False else "visible",
+        label_visibility="collapsed",
     )
 
     cleaned_preview = clean_text(raw)
@@ -574,8 +562,6 @@ def input_screen():
             f'<span><strong>{word_count}</strong> words</span></div>',
             unsafe_allow_html=True,
         )
-
-    st.markdown("</div>", unsafe_allow_html=True)
 
     if start_clicked:
         if len(cleaned_preview.strip()) < 5:
