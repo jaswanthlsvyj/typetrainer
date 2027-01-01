@@ -1,0 +1,5126 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="TypeTrainer — fast, distraction-free typing practice with light/dark mode, score history, and GitHub auto-sync." />
+  <title>TypeTrainer — Typing Practice</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318191b'/%3E%3Crect x='7' y='16' width='50' height='32' rx='8' fill='%23222428' stroke='%23e5b828' stroke-width='3'/%3E%3Crect x='14' y='24' width='6' height='6' rx='1.5' fill='%23e5b828'/%3E%3Crect x='24' y='24' width='6' height='6' rx='1.5' fill='%23dcdfe4'/%3E%3Crect x='34' y='24' width='6' height='6' rx='1.5' fill='%23dcdfe4'/%3E%3Crect x='44' y='24' width='6' height='6' rx='1.5' fill='%23dcdfe4'/%3E%3Crect x='18' y='35' width='28' height='5' rx='2' fill='%23e5b828'/%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("typetrainer_theme");
+        document.documentElement.setAttribute("data-theme", t === "light" ? "light" : "dark");
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-app: #18191b;
+      --bg-card: #222428;
+      --bg-elev: #2c2f35;
+      --bg-elev-hover: #363a41;
+      --bg-subtle: #1b1d20;
+      --bg-fade: rgba(34, 36, 40, 0.96);
+      --bg-fade-0: rgba(34, 36, 40, 0);
+      --border: #31353c;
+      --border-strong: #434852;
+      --border-soft: #2a2d33;
+      --text-main: #dcdfe4;
+      --text-strong: #f2f4f7;
+      --text-muted: #7f858f;
+      --text-dim: #686e78;
+      --text-untyped: #5b6069;
+      --accent: #e5b828;
+      --accent-hover: #f0c538;
+      --accent-ink: #18191b;
+      --accent-soft: rgba(229, 184, 40, 0.13);
+      --accent-border: rgba(229, 184, 40, 0.36);
+      --accent-ring: rgba(229, 184, 40, 0.24);
+      --ok-text: #e6e9ee;
+      --bad-text: #ff5c6c;
+      --bad-bg: rgba(224, 82, 96, 0.22);
+      --bad-bg-sp: rgba(224, 82, 96, 0.34);
+      --bad-word-line: rgba(224, 82, 96, 0.65);
+      --bad-soft: rgba(224, 82, 96, 0.12);
+      --bad-border: rgba(224, 82, 96, 0.38);
+      --success: #45c486;
+      --success-soft: rgba(69, 196, 134, 0.12);
+      --success-border: rgba(69, 196, 134, 0.36);
+      --chart-grid: #30333a;
+      --chart-grid-v: #292c32;
+      --chart-axis: #717782;
+      --chart-raw: #797f89;
+      --chart-dot-stroke: #18191b;
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02);
+      --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.48);
+      --backdrop: rgba(12, 13, 15, 0.72);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-app: #f3f2ed;
+      --bg-card: #ffffff;
+      --bg-elev: #eae8e1;
+      --bg-elev-hover: #dfdcd3;
+      --bg-subtle: #f7f6f2;
+      --bg-fade: rgba(255, 255, 255, 0.96);
+      --bg-fade-0: rgba(255, 255, 255, 0);
+      --border: #dcd9d0;
+      --border-strong: #c6c2b7;
+      --border-soft: #eae7df;
+      --text-main: #25282e;
+      --text-strong: #14161a;
+      --text-muted: #666b74;
+      --text-dim: #7b808a;
+      --text-untyped: #a4a9b2;
+      --accent: #b88700;
+      --accent-hover: #9d7200;
+      --accent-ink: #ffffff;
+      --accent-soft: rgba(184, 135, 0, 0.11);
+      --accent-border: rgba(184, 135, 0, 0.34);
+      --accent-ring: rgba(184, 135, 0, 0.22);
+      --ok-text: #1c1f24;
+      --bad-text: #cc293b;
+      --bad-bg: rgba(204, 41, 59, 0.12);
+      --bad-bg-sp: rgba(204, 41, 59, 0.22);
+      --bad-word-line: rgba(204, 41, 59, 0.56);
+      --bad-soft: rgba(204, 41, 59, 0.09);
+      --bad-border: rgba(204, 41, 59, 0.32);
+      --success: #1b8f5a;
+      --success-soft: rgba(27, 143, 90, 0.10);
+      --success-border: rgba(27, 143, 90, 0.32);
+      --chart-grid: #e4e1d8;
+      --chart-grid-v: #eeece5;
+      --chart-axis: #6f747d;
+      --chart-raw: #8e939d;
+      --chart-dot-stroke: #ffffff;
+      --shadow-card: 0 1px 2px rgba(20, 22, 26, 0.04);
+      --shadow-pop: 0 18px 44px rgba(20, 22, 26, 0.16);
+      --backdrop: rgba(20, 22, 26, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Layout Shell */
+    .shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 18px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 100vh;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-card);
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: transparent;
+      border: none;
+      padding: 4px 6px 4px 2px;
+      margin: 0;
+      cursor: pointer;
+      color: var(--text-strong);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+    .brand:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-ring);
+      border-radius: 8px;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 30px;
+      padding: 0 10px 0 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      max-width: 170px;
+      transition: border-color 0.14s ease, background-color 0.14s ease;
+    }
+    .user-chip:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+    .user-chip:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+    }
+    .user-name-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease, background-color 0.12s ease;
+    }
+    .nav-tab:hover {
+      color: var(--text-main);
+    }
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+    .nav-tab:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+    .nav-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-tab.active .nav-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .icon-btn:hover {
+      background: var(--bg-elev);
+      border-color: var(--border-strong);
+    }
+    .icon-btn:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+    .icon-btn.square {
+      width: 36px;
+      padding: 0;
+    }
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .sync-dot.synced { background: var(--success); }
+    .sync-dot.syncing {
+      background: var(--accent);
+      animation: pulse 1.1s ease-in-out infinite;
+    }
+    .sync-dot.error { background: var(--bad-text); }
+    .sync-dot.readonly { background: #5a9cf8; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Buttons */
+    .btn {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      white-space: nowrap;
+      user-select: none;
+      transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--bg-elev-hover);
+    }
+    .btn:focus-visible {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .btn.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn.ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+    .btn.ghost:hover:not(:disabled) {
+      color: var(--text-main);
+      border-color: var(--border-strong);
+      background: var(--bg-elev);
+    }
+    .btn.danger {
+      background: var(--bad-soft);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+    .btn.danger:hover:not(:disabled) {
+      background: var(--bad-bg);
+    }
+    .btn.is-paused {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .btn.sm {
+      height: 32px;
+      padding: 0 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Views */
+    .view {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1 1 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    /* === TEXT PAD VIEW === */
+    .pad-intro {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .pad-heading {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin: 0 0 4px;
+    }
+    .pad-sub {
+      color: var(--text-muted);
+      font-size: 12.5px;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .preset-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-right: 2px;
+    }
+    .chip {
+      height: 29px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 11.5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+    }
+    .chip:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .chip:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+    .chip.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pad-title-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .input, .select {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13px;
+      width: 100%;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .input::placeholder,
+    .pad-textarea::placeholder {
+      color: var(--text-dim);
+    }
+    .input:focus, .select:focus, .pad-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+
+    .pad-textarea {
+      width: 100%;
+      min-height: 248px;
+      max-height: 460px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.65;
+      padding: 15px 17px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .pad-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .pad-meta {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+    .pad-meta strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .pad-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+    .pad-actions-left, .pad-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .pad-error {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--text-main);
+      font-size: 12.5px;
+    }
+
+    /* Saved Passages */
+    .saved-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .saved-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .saved-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .saved-item {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.12s ease;
+    }
+    .saved-item:hover {
+      border-color: var(--accent-border);
+    }
+    .saved-item-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-strong);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .saved-item-snip {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .saved-item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .saved-item-btns {
+      display: flex;
+      gap: 5px;
+    }
+    .mini-btn {
+      height: 24px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .mini-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .mini-btn.del:hover {
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+      background: var(--bad-soft);
+    }
+
+    /* === PRACTICE VIEW === */
+    .practice-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .passage-tag {
+      font-size: 12px;
+      color: var(--text-muted);
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding: 0 4px;
+    }
+
+    .size-stepper {
+      display: inline-flex;
+      align-items: center;
+      height: 38px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .size-btn {
+      width: 34px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s ease, color 0.12s ease;
+      user-select: none;
+    }
+    .size-btn:hover:not(:disabled) {
+      background: var(--bg-elev);
+      color: var(--text-strong);
+    }
+    .size-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .size-readout {
+      min-width: 50px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stats Bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .stat-cell {
+      padding: 12px 18px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+    .stat-cell:last-child { border-right: none; }
+    .stat-cell .l {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-cell .v {
+      font-size: clamp(18px, 2.6vw, 24px);
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-top: 3px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-cell .v.accent { color: var(--accent); }
+
+    /* Typing Stage */
+    .stage {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 28px 18px;
+      cursor: text;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .stage.focused {
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 1px var(--accent-ring);
+    }
+    .stage.paused .text { opacity: 0.45; }
+
+    .progress-track {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border-soft);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.12s ease-out;
+    }
+
+    .stage-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 26px;
+      margin-bottom: 12px;
+    }
+    .stage-mode-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tiny-pill {
+      font-size: 10.5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tiny-pill.warn {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .status-pill {
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 10px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      user-select: none;
+      white-space: nowrap;
+    }
+    .status-pill.invisible { visibility: hidden; }
+    .status-pill.warn {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+    .status-pill.err {
+      color: var(--bad-text);
+      background: var(--bad-soft);
+      border-color: var(--bad-border);
+    }
+
+    .text-shell { position: relative; }
+    .text-shell::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 30px;
+      pointer-events: none;
+      background: linear-gradient(to bottom, var(--bg-fade-0), var(--bg-fade));
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .text-shell.has-more::after { opacity: 1; }
+
+    .text {
+      position: relative;
+      height: 290px;
+      padding: 2px 2px 0;
+      overflow: hidden;
+      font-size: 30px;
+      line-height: 1.62;
+      color: var(--text-untyped);
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      letter-spacing: 0.01em;
+      user-select: none;
+    }
+
+    .ch.ok { color: var(--ok-text); }
+    .ch.bad {
+      color: var(--bad-text);
+      background: var(--bad-bg);
+      border-bottom: 2px solid var(--bad-text);
+      border-radius: 2px;
+    }
+    .ch.bad.sp { background: var(--bad-bg-sp); }
+    .ch.word-err { border-bottom: 2px solid var(--bad-word-line); }
+    .ch.cur-err {
+      color: var(--bad-text) !important;
+      background: var(--bad-bg);
+      border-radius: 2px;
+    }
+
+    .ch.nl .nl-badge {
+      font-size: 0.6em;
+      color: var(--text-dim);
+      opacity: 0.7;
+      vertical-align: middle;
+      margin-left: 1px;
+      user-select: none;
+    }
+    .ch.nl.ok .nl-badge { opacity: 0.9; }
+    .ch.nl.bad {
+      background: var(--bad-bg);
+      border-bottom: none;
+    }
+    .ch.nl.bad .nl-badge {
+      color: var(--bad-text);
+      opacity: 1;
+      text-decoration: underline;
+      text-decoration-color: var(--bad-text);
+      text-underline-offset: 3px;
+    }
+
+    .ch.cur {
+      position: relative;
+      color: var(--text-muted);
+    }
+    .ch.cur::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: 0.14em;
+      bottom: 0.12em;
+      width: 2.5px;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: blink 1.05s steps(1, end) infinite;
+    }
+    .stage.paused .ch.cur::before {
+      animation: none;
+      opacity: 0.55;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+
+    textarea#box {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      pointer-events: none;
+      resize: none;
+    }
+
+    .stage-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.45;
+      user-select: none;
+    }
+    kbd {
+      font-family: inherit;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+    }
+
+    /* === RESULTS VIEW === */
+    .results-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 32px 24px;
+      min-height: 500px;
+      box-shadow: var(--shadow-card);
+      gap: 20px;
+    }
+    .res-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .res-meta-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+    .res-meta-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .res-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    .pill.gold {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .pill.ok {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .pill.bad {
+      background: var(--bad-soft);
+      border-color: var(--bad-border);
+      color: var(--bad-text);
+    }
+    .pill-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: inherit;
+      font-weight: 600;
+    }
+
+    .res-top {
+      display: grid;
+      grid-template-columns: 185px minmax(0, 1fr);
+      gap: 26px;
+      align-items: center;
+    }
+    .res-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .res-hero-item .res-hero-lbl {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--text-muted);
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+    .res-hero-item .res-hero-val {
+      font-size: 58px;
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-area {
+      position: relative;
+      height: 240px;
+      width: 100%;
+      min-width: 0;
+    }
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-main);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.08s ease;
+      z-index: 10;
+      font-variant-numeric: tabular-nums;
+      box-shadow: var(--shadow-pop);
+    }
+    .chart-tooltip.visible { opacity: 1; }
+    .chart-tooltip .tt-t { color: var(--text-muted); margin-bottom: 2px; }
+    .chart-tooltip .tt-wpm { color: var(--accent); font-weight: 600; }
+    .chart-tooltip .tt-raw { color: var(--text-main); }
+    .chart-tooltip .tt-err { color: var(--bad-text); }
+
+    .review-area {
+      height: 240px;
+      overflow-y: auto;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 15.5px;
+      line-height: 1.72;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .review-area .rv-bad {
+      color: var(--bad-text);
+      background: var(--bad-bg);
+      border-bottom: 2px solid var(--bad-text);
+      border-radius: 2px;
+    }
+    .review-area .rv-nl {
+      font-size: 0.72em;
+      color: var(--text-dim);
+    }
+    .review-area .rv-nl.rv-bad { color: var(--bad-text); }
+
+    .res-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1fr 0.7fr 1.4fr 1.05fr 0.95fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .res-stat .rl {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.25;
+      margin-bottom: 4px;
+      white-space: nowrap;
+    }
+    .res-stat .rv {
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 500;
+      color: var(--accent);
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .res-stat .rv.rv-sm {
+      font-size: 14px;
+      line-height: 1.38;
+      white-space: normal;
+    }
+    .res-stat .rv.rv-chars {
+      font-size: clamp(15px, 2vw, 23px);
+    }
+    .res-stat .rsub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .res-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    /* === HISTORY VIEW === */
+    .hist-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .kpi-label {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .chart-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .chart-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin: 0;
+    }
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 3px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .hist-chart-area {
+      position: relative;
+      height: 190px;
+      width: 100%;
+    }
+
+    .hist-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hist-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1 1 auto;
+    }
+    .hist-search {
+      width: 190px;
+      max-width: 100%;
+      height: 34px;
+      font-size: 12px;
+    }
+    .hist-select {
+      width: auto;
+      height: 34px;
+      font-size: 12px;
+      line-height: 32px;
+      padding: 0 11px;
+      cursor: pointer;
+    }
+    .hist-tools {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table.hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .hist-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .hist-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text-main);
+      vertical-align: middle;
+      font-variant-numeric: tabular-nums;
+    }
+    .hist-table tr:last-child td { border-bottom: none; }
+    .hist-table tbody tr {
+      transition: background-color 0.1s ease;
+    }
+    .hist-table tbody tr:hover {
+      background: var(--bg-subtle);
+    }
+    .cell-passage {
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+      color: var(--text-strong);
+    }
+    .cell-sub {
+      display: block;
+      font-size: 10.5px;
+      color: var(--text-dim);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .cell-wpm {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .cell-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .sync-badge.ok {
+      color: var(--success);
+      background: var(--success-soft);
+    }
+    .sync-badge.local {
+      color: var(--text-dim);
+      background: var(--bg-elev);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .empty-state strong {
+      display: block;
+      font-size: 15px;
+      color: var(--text-strong);
+      margin-bottom: 6px;
+    }
+
+    /* Footer */
+    .app-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      padding: 6px 4px 0;
+      flex-wrap: wrap;
+    }
+    .footer-link {
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-size: inherit;
+    }
+    .footer-link:hover { color: var(--accent); }
+
+    /* === MODALS === */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-pop);
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
+    .modal.wide { max-width: 780px; }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-strong);
+      margin: 0;
+    }
+    .modal-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin: 4px 0 0;
+      line-height: 1.5;
+    }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-close:hover {
+      color: var(--text-strong);
+      border-color: var(--border-strong);
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      gap: 6px;
+    }
+
+    .info-box {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      padding: 12px 14px;
+      font-size: 11.5px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin: 12px 0;
+    }
+    .info-box strong { color: var(--text-strong); }
+    .info-box ol {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .info-box a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .info-box.warn {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--text-main);
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+    .modal-actions.between { justify-content: space-between; }
+
+    .profile-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mistake-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .mistake-chip {
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--bad-border);
+      background: var(--bad-soft);
+      color: var(--text-main);
+    }
+    .mistake-chip strong { color: var(--bad-text); }
+
+    /* Toast notifications */
+    .toast-container {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      max-width: 340px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--text-main);
+      box-shadow: var(--shadow-pop);
+      pointer-events: auto;
+      animation: slideIn 0.18s ease-out;
+    }
+    .toast.ok { border-left-color: var(--success); }
+    .toast.err { border-left-color: var(--bad-text); }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+    @media (max-width: 860px) {
+      .hist-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .res-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 680px) {
+      .shell { padding: 12px 12px 28px; }
+      .topbar { padding: 10px; }
+      .topbar-right { width: 100%; justify-content: space-between; }
+      .nav-tabs { flex: 1 1 auto; justify-content: space-between; }
+      .nav-tab { flex: 1 1 0; justify-content: center; padding: 0 6px; }
+      .stats-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stat-cell:nth-child(2) { border-right: none; }
+      .stat-cell:nth-child(1), .stat-cell:nth-child(2) { border-bottom: 1px solid var(--border); }
+      .stage { padding: 16px 16px 14px; }
+      .text { height: 240px; }
+      .results-card { padding: 18px 16px; }
+      .res-top { grid-template-columns: 1fr; gap: 16px; }
+      .res-hero { flex-direction: row; gap: 32px; }
+      .res-hero-item .res-hero-val { font-size: 44px; }
+      .chart-area, .review-area { height: 185px; }
+      .res-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .hist-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field-row { grid-template-columns: 1fr; }
+      .pad-title-row { grid-template-columns: 1fr; }
+      .sync-btn-label { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Persistent Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="brand" id="btn-brand" title="Go to Text Pad">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="5" width="20" height="14" rx="2.5"></rect>
+              <line x1="6" y1="9.5" x2="6.01" y2="9.5"></line>
+              <line x1="10" y1="9.5" x2="10.01" y2="9.5"></line>
+              <line x1="14" y1="9.5" x2="14.01" y2="9.5"></line>
+              <line x1="18" y1="9.5" x2="18.01" y2="9.5"></line>
+              <line x1="7" y1="14.5" x2="17" y2="14.5"></line>
+            </svg>
+          </span>
+          <span>TypeTrainer</span>
+        </button>
+
+        <button type="button" class="user-chip" id="btn-profile" title="Change name or view profile">
+          <span class="user-avatar" id="user-avatar">?</span>
+          <span class="user-name-label" id="user-name-label">Set name</span>
+        </button>
+      </div>
+
+      <div class="topbar-right">
+        <nav class="nav-tabs" aria-label="Primary navigation">
+          <button type="button" class="nav-tab active" data-nav="pad" id="nav-pad">Pad</button>
+          <button type="button" class="nav-tab" data-nav="practice" id="nav-practice">Practice</button>
+          <button type="button" class="nav-tab" data-nav="history" id="nav-history">
+            History <span class="nav-badge" id="nav-history-count">0</span>
+          </button>
+        </nav>
+
+        <button type="button" class="icon-btn" id="btn-sync-open" title="GitHub auto-sync settings">
+          <span class="sync-dot" id="header-sync-dot"></span>
+          <span class="sync-btn-label" id="header-sync-label">Sync</span>
+        </button>
+
+        <button type="button" class="icon-btn square" id="btn-theme" title="Switch to light mode" aria-label="Switch to light mode">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.5"></circle>
+            <line x1="12" y1="2.5" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="21.5"></line>
+            <line x1="4.9" y1="4.9" x2="6.7" y2="6.7"></line>
+            <line x1="17.3" y1="17.3" x2="19.1" y2="19.1"></line>
+            <line x1="2.5" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="21.5" y2="12"></line>
+            <line x1="4.9" y1="19.1" x2="6.7" y2="17.3"></line>
+            <line x1="17.3" y1="6.7" x2="19.1" y2="4.9"></line>
+          </svg>
+          <svg id="icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.8 6.8 0 0 0 9.8 9.8z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW: TEXT PAD -->
+    <main class="view" id="view-pad">
+      <div class="card">
+        <div class="pad-intro">
+          <div>
+            <h1 class="pad-heading">Text Pad</h1>
+            <p class="pad-sub">Paste any passage or code below — or pick a quick preset — then start practicing.</p>
+          </div>
+          <div class="preset-row" aria-label="Quick practice presets">
+            <span class="preset-label">Presets</span>
+            <button type="button" class="chip" data-preset="english">English</button>
+            <button type="button" class="chip" data-preset="numbers">Numbers &amp; Symbols</button>
+            <button type="button" class="chip" data-preset="python">Python</button>
+            <button type="button" class="chip" data-preset="javascript">JavaScript</button>
+            <button type="button" class="chip" data-preset="quotes">Legal / Formal</button>
+          </div>
+        </div>
+
+        <div class="pad-title-row" style="margin-top:16px;">
+          <input type="text" class="input" id="pad-title" maxlength="60" placeholder="Optional passage title (auto-named if left blank)" aria-label="Passage title" />
+          <button type="button" class="btn ghost" id="btn-save-passage" title="Save this passage for quick reuse">Save passage</button>
+        </div>
+
+        <textarea class="pad-textarea" id="pad-textarea" spellcheck="false" placeholder="Paste your text or code here..." aria-label="Text to practice"></textarea>
+
+        <div class="pad-options">
+          <div class="toggle-group">
+            <label class="toggle-label" title="Do not advance until you type the correct character">
+              <input type="checkbox" id="opt-strict" />
+              <span>Stop on error</span>
+            </label>
+            <label class="toggle-label" title="Allow deleting previous characters with Backspace">
+              <input type="checkbox" id="opt-backspace" checked />
+              <span>Allow backspace</span>
+            </label>
+            <label class="toggle-label" title="Classic mechanical typewriter sound (hammer clack, spacebar thunk, carriage bell)">
+              <input type="checkbox" id="opt-sound" />
+              <span>Typewriter sound</span>
+            </label>
+          </div>
+
+          <div class="pad-meta">
+            <span><strong id="pad-words">0</strong> words</span>
+            <span><strong id="pad-chars">0</strong> chars</span>
+            <span id="pad-est">~0:00 at 40 wpm</span>
+          </div>
+        </div>
+
+        <div class="pad-error hidden" id="pad-error" role="alert"></div>
+
+        <div class="pad-actions">
+          <div class="pad-actions-left">
+            <button type="button" class="btn primary" id="btn-start">Practice →</button>
+            <button type="button" class="btn ghost" id="btn-clear">Clear</button>
+          </div>
+          <div class="pad-actions-right">
+            <span class="hint">Shortcut: <kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Enter</kbd> to start</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="card hidden" id="saved-passages-card">
+        <div class="saved-head">
+          <h2 class="saved-title">Saved Passages</h2>
+          <span class="hint" id="saved-passages-count">0 saved</span>
+        </div>
+        <div class="saved-list" id="saved-passages-list"></div>
+      </section>
+    </main>
+
+    <!-- VIEW: PRACTICE -->
+    <section class="view hidden" id="view-practice">
+      <div class="practice-toolbar">
+        <div class="toolbar-group">
+          <button type="button" class="btn ghost" id="btn-back-pad">← Pad</button>
+          <div class="size-stepper" role="group" aria-label="Text size">
+            <button type="button" class="size-btn" id="btn-dec" title="Decrease text size" aria-label="Decrease text size">−</button>
+            <div class="size-readout" id="size-readout">30px</div>
+            <button type="button" class="size-btn" id="btn-inc" title="Increase text size" aria-label="Increase text size">+</button>
+          </div>
+          <span class="passage-tag" id="practice-passage-tag"></span>
+        </div>
+
+        <div class="toolbar-group">
+          <button type="button" class="icon-btn square" id="btn-sound-toggle" title="Toggle vintage typewriter sound" aria-label="Toggle vintage typewriter sound">
+            <svg id="icon-vol-off" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+            <svg id="icon-vol-on" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"></path>
+              <path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6"></path>
+            </svg>
+          </button>
+          <button type="button" class="btn" id="btn-pause" disabled title="Pause or resume (Esc)">⏸ Pause</button>
+          <button type="button" class="btn" id="btn-reset" title="Restart passage">⟲ Reset</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-cell"><div class="l">Speed (WPM)</div><div class="v" id="stat-wpm">–</div></div>
+        <div class="stat-cell"><div class="l">Accuracy</div><div class="v" id="stat-acc">–</div></div>
+        <div class="stat-cell"><div class="l">Time</div><div class="v" id="stat-time">0:00</div></div>
+        <div class="stat-cell"><div class="l">Words</div><div class="v accent" id="stat-words">0/0</div></div>
+      </div>
+
+      <div class="stage" id="stage">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="stage-status-row">
+          <div class="stage-mode-pills">
+            <span class="tiny-pill hidden" id="pill-strict">Stop on error</span>
+            <span class="tiny-pill hidden" id="pill-no-bs">No backspace</span>
+            <span class="tiny-pill warn hidden" id="pill-caps">Caps Lock is ON</span>
+          </div>
+          <div class="status-pill" id="status-pill">Click to start typing</div>
+        </div>
+        <div class="text-shell" id="text-shell">
+          <div class="text" id="text-display"></div>
+        </div>
+        <textarea id="box" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Typing input"></textarea>
+        <div class="stage-footer">
+          <div class="hint" id="practice-hint"><kbd>Esc</kbd> to pause · Backspace optional · Mistakes won't stop completion</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: RESULTS -->
+    <section class="view hidden" id="view-results">
+      <div class="results-card" aria-live="polite">
+        <div class="res-header">
+          <div>
+            <div class="res-meta-title" id="res-title">Passage</div>
+            <div class="res-meta-sub" id="res-sub">Completed just now</div>
+          </div>
+          <div class="res-badges">
+            <span class="pill gold hidden" id="res-pb-badge">★ New Personal Best</span>
+            <span class="pill" id="res-sync-badge">Saved locally</span>
+          </div>
+        </div>
+
+        <div class="res-top">
+          <div class="res-hero">
+            <div class="res-hero-item">
+              <div class="res-hero-lbl">wpm</div>
+              <div class="res-hero-val" id="res-wpm">0</div>
+            </div>
+            <div class="res-hero-item">
+              <div class="res-hero-lbl">acc</div>
+              <div class="res-hero-val" id="res-acc">0%</div>
+            </div>
+          </div>
+
+          <div class="chart-area" id="res-chart-area">
+            <svg class="chart-svg" id="res-chart" role="img" aria-label="Words per minute over time"></svg>
+            <div class="chart-tooltip" id="res-tooltip"></div>
+          </div>
+          <div class="review-area hidden" id="res-review-area"></div>
+        </div>
+
+        <div class="res-grid">
+          <div class="res-stat">
+            <div class="rl">test type</div>
+            <div class="rv rv-sm" id="res-type">custom</div>
+          </div>
+          <div class="res-stat">
+            <div class="rl">other</div>
+            <div class="rv rv-sm" id="res-other">–</div>
+          </div>
+          <div class="res-stat">
+            <div class="rl">raw</div>
+            <div class="rv" id="res-raw">0</div>
+          </div>
+          <div class="res-stat">
+            <div class="rl">characters</div>
+            <div class="rv rv-chars" id="res-chars" title="correct / incorrect / extra / missed">0/0/0/0</div>
+          </div>
+          <div class="res-stat">
+            <div class="rl">consistency</div>
+            <div class="rv" id="res-consistency">100%</div>
+          </div>
+          <div class="res-stat">
+            <div class="rl">time</div>
+            <div class="rv" id="res-time">0s</div>
+            <div class="rsub" id="res-session">00:00:00 session</div>
+          </div>
+        </div>
+
+        <div class="res-actions">
+          <button type="button" class="btn primary" id="btn-again">⟲ Practice again</button>
+          <button type="button" class="btn" id="btn-review">Review text</button>
+          <button type="button" class="btn ghost" id="btn-res-pad">New text</button>
+          <button type="button" class="btn ghost" id="btn-res-history">View history</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: HISTORY -->
+    <section class="view hidden" id="view-history">
+      <div class="hist-kpis">
+        <div class="kpi-card">
+          <div class="kpi-label">Tests</div>
+          <div class="kpi-val" id="kpi-tests">0</div>
+          <div class="kpi-sub" id="kpi-tests-sub">all time</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Best WPM</div>
+          <div class="kpi-val accent" id="kpi-best">–</div>
+          <div class="kpi-sub" id="kpi-best-sub">valid tests (≥5s)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg WPM</div>
+          <div class="kpi-val" id="kpi-avg-wpm">–</div>
+          <div class="kpi-sub" id="kpi-avg-sub">last 10: –</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Accuracy</div>
+          <div class="kpi-val" id="kpi-avg-acc">–</div>
+          <div class="kpi-sub" id="kpi-acc-sub">overall</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Practice Time</div>
+          <div class="kpi-val" id="kpi-time">0m</div>
+          <div class="kpi-sub" id="kpi-time-sub">0 words typed</div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="hist-chart-card">
+        <div class="chart-card-head">
+          <h2 class="chart-card-title">Progress Trend</h2>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:var(--accent);"></span>WPM</span>
+            <span><span class="legend-dot" style="background:var(--chart-raw);"></span>Raw</span>
+          </div>
+        </div>
+        <div class="hist-chart-area" id="hist-chart-area">
+          <svg class="chart-svg" id="hist-chart" role="img" aria-label="Historical WPM progress chart"></svg>
+          <div class="chart-tooltip" id="hist-tooltip"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hist-toolbar" style="margin-bottom:14px;">
+          <div class="hist-filters">
+            <input type="search" class="input hist-search" id="hist-search" placeholder="Search passages…" aria-label="Search history" />
+            <select class="select hist-select" id="hist-user-filter" aria-label="Filter by user">
+              <option value="mine">My scores</option>
+              <option value="all">All users</option>
+            </select>
+            <select class="select hist-select" id="hist-sort" aria-label="Sort results">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="wpm">Highest WPM</option>
+              <option value="acc">Highest Accuracy</option>
+            </select>
+            <label class="toggle-label">
+              <input type="checkbox" id="hist-hide-short" />
+              <span>Hide &lt;5s</span>
+            </label>
+          </div>
+
+          <div class="hist-tools">
+            <button type="button" class="btn sm" id="btn-hist-sync">↻ Sync</button>
+            <button type="button" class="btn sm ghost" id="btn-export-csv">CSV</button>
+            <button type="button" class="btn sm ghost" id="btn-export-json">Export</button>
+            <button type="button" class="btn sm ghost" id="btn-import-json">Import</button>
+            <input type="file" id="import-file" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+
+        <div id="hist-empty" class="empty-state hidden">
+          <strong>No typing sessions yet</strong>
+          Complete a passage in the Practice tab to record your speed, accuracy, and chart here.
+        </div>
+
+        <div class="table-wrap" id="hist-table-wrap">
+          <table class="hist-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th id="th-user" class="hidden">User</th>
+                <th>Passage</th>
+                <th>WPM</th>
+                <th>Raw</th>
+                <th>Acc</th>
+                <th>Cons.</th>
+                <th>Time</th>
+                <th title="Saved to GitHub">Sync</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="hist-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <span id="footer-status">Scores saved in this browser. Connect GitHub Sync to back up across devices.</span>
+      <span>
+        <button type="button" class="footer-link" id="footer-sync-link">GitHub Sync settings</button>
+      </span>
+    </footer>
+  </div>
+
+  <!-- MODAL: WELCOME / PROFILE -->
+  <div class="modal-backdrop hidden" id="modal-welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="welcome-title">Welcome to TypeTrainer</h2>
+          <p class="modal-sub" id="welcome-sub">Enter your name once — we'll remember it in this browser and tag all your typing scores.</p>
+        </div>
+        <button type="button" class="modal-close hidden" id="btn-welcome-close" aria-label="Close">✕</button>
+      </div>
+
+      <form id="form-welcome">
+        <div class="field">
+          <label for="input-user-name">Your name</label>
+          <input type="text" class="input" id="input-user-name" maxlength="40" placeholder="e.g. Jaswanth" autocomplete="name" required />
+          <div class="field-hint">Stored locally in your browser so you won't be asked again on this device.</div>
+        </div>
+
+        <div id="existing-profiles-wrap" class="hidden field">
+          <label>Or pick a name from history</label>
+          <div class="profile-chips" id="existing-profiles"></div>
+        </div>
+
+        <div class="info-box hidden" id="profile-summary-box"></div>
+
+        <div class="modal-actions between">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn ghost sm" id="btn-welcome-sync">GitHub Sync…</button>
+            <button type="button" class="btn danger sm hidden" id="btn-reset-local" title="Clear saved name, scores, drafts, and passages from this browser">Reset local data</button>
+          </div>
+          <button type="submit" class="btn primary" id="btn-welcome-submit">Start Typing →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GITHUB SYNC -->
+  <div class="modal-backdrop hidden" id="modal-sync" role="dialog" aria-modal="true" aria-labelledby="sync-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="sync-title">GitHub Auto-Save &amp; Sync</h2>
+          <p class="modal-sub">Automatically commit your completed typing scores and saved passages directly into a GitHub repo so you can access them from any device.</p>
+        </div>
+        <button type="button" class="modal-close" id="btn-sync-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="info-box warn">
+        <strong>Security &amp; privacy:</strong> Because this is a pure HTML site, your GitHub token is stored <strong>only in this browser's localStorage</strong> — it is never hardcoded or uploaded to GitHub. Use a fine-grained token with access to <strong>one repository</strong> and <strong>Contents: Read and write</strong> only.
+        <br />If your repo is public, anyone can read <code>data/scores.json</code>. For private history, point Sync to a separate private repo (e.g. <code>ljaswanthsk/typetrainer-data</code>).
+      </div>
+
+      <form id="form-sync">
+        <div class="field-row">
+          <div class="field">
+            <label for="sync-owner">GitHub Owner / Username</label>
+            <input type="text" class="input" id="sync-owner" placeholder="ljaswanthsk" required />
+          </div>
+          <div class="field">
+            <label for="sync-repo">Repository Name</label>
+            <input type="text" class="input" id="sync-repo" placeholder="typetrainer" required />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="sync-branch">Branch</label>
+            <input type="text" class="input" id="sync-branch" placeholder="main" required />
+          </div>
+          <div class="field">
+            <label for="sync-path">File Path</label>
+            <input type="text" class="input" id="sync-path" placeholder="data/scores.json" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="sync-token">Personal Access Token (fine-grained)</label>
+          <div class="pw-wrap">
+            <input type="password" class="input" id="sync-token" placeholder="github_pat_..." autocomplete="off" spellcheck="false" />
+            <button type="button" class="btn ghost" id="btn-toggle-token" title="Show or hide token">Show</button>
+          </div>
+          <div class="field-hint" id="sync-last-info">Not connected yet.</div>
+        </div>
+
+        <div class="info-box">
+          <strong>Quick 30-second setup:</strong>
+          <ol>
+            <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub → New fine-grained token</a>.</li>
+            <li>Set <strong>Repository access</strong> to <em>Only select repositories</em> and choose your repo.</li>
+            <li>Under <strong>Permissions → Repository permissions</strong>, set <strong>Contents</strong> to <strong>Read and write</strong>.</li>
+            <li>Generate the token, paste it above, and click <strong>Save &amp; Sync</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="modal-actions between">
+          <button type="button" class="btn danger sm hidden" id="btn-sync-disconnect">Disconnect</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;">
+            <button type="button" class="btn ghost sm" id="btn-sync-pull-public" title="Load scores from public GitHub file without a token">Load public</button>
+            <button type="submit" class="btn primary" id="btn-sync-save">Save &amp; Sync</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SESSION DETAILS -->
+  <div class="modal-backdrop hidden" id="modal-session" role="dialog" aria-modal="true" aria-labelledby="sess-modal-title">
+    <div class="modal wide">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="sess-modal-title">Session Details</h2>
+          <p class="modal-sub" id="sess-modal-sub"></p>
+        </div>
+        <button type="button" class="modal-close" id="btn-sess-close" aria-label="Close">✕</button>
+      </div>
+
+      <div class="res-top" style="margin-bottom:18px;">
+        <div class="res-hero">
+          <div class="res-hero-item">
+            <div class="res-hero-lbl">wpm</div>
+            <div class="res-hero-val" id="sess-wpm">0</div>
+          </div>
+          <div class="res-hero-item">
+            <div class="res-hero-lbl">acc</div>
+            <div class="res-hero-val" id="sess-acc">0%</div>
+          </div>
+        </div>
+        <div class="chart-area" id="sess-chart-area" style="height:200px;">
+          <svg class="chart-svg" id="sess-chart" role="img" aria-label="Session WPM over time"></svg>
+          <div class="chart-tooltip" id="sess-tooltip"></div>
+        </div>
+      </div>
+
+      <div class="res-grid" style="margin-bottom:16px;">
+        <div class="res-stat"><div class="rl">test type</div><div class="rv rv-sm" id="sess-type">custom</div></div>
+        <div class="res-stat"><div class="rl">other</div><div class="rv rv-sm" id="sess-other">–</div></div>
+        <div class="res-stat"><div class="rl">raw</div><div class="rv" id="sess-raw">0</div></div>
+        <div class="res-stat"><div class="rl">characters</div><div class="rv rv-chars" id="sess-chars">0/0/0/0</div></div>
+        <div class="res-stat"><div class="rl">consistency</div><div class="rv" id="sess-consistency">100%</div></div>
+        <div class="res-stat"><div class="rl">time</div><div class="rv" id="sess-time">0s</div></div>
+      </div>
+
+      <div class="info-box" id="sess-preview-box">
+        <strong>Passage preview</strong>
+        <div id="sess-preview-text" style="margin-top:6px;white-space:pre-wrap;word-break:break-word;color:var(--text-main);"></div>
+        <div class="mistake-list" id="sess-mistakes"></div>
+      </div>
+
+      <div class="modal-actions between">
+        <button type="button" class="btn danger sm" id="btn-sess-delete">Delete</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn primary sm" id="btn-sess-retry">⟲ Practice again</button>
+          <button type="button" class="btn ghost sm" id="btn-sess-done">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRM -->
+  <div class="modal-backdrop hidden" id="modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-head">
+        <div>
+          <h2 class="modal-title" id="confirm-title">Confirm</h2>
+          <p class="modal-sub" id="confirm-msg"></p>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn ghost sm" id="btn-confirm-cancel">Cancel</button>
+        <button type="button" class="btn danger sm" id="btn-confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ===================== CONSTANTS & DEFAULTS ===================== */
+      const KEYS = {
+        theme: "typetrainer_theme",
+        user: "typetrainer_user_name",
+        fontSize: "typetrainer_font_size",
+        draft: "typetrainer_draft",
+        draftTitle: "typetrainer_draft_title",
+        options: "typetrainer_options",
+        results: "typetrainer_results_v1",
+        passages: "typetrainer_passages_v1",
+        deletedIds: "typetrainer_deleted_ids_v1",
+        deletedPassageIds: "typetrainer_deleted_passage_ids_v1",
+        syncedIds: "typetrainer_synced_ids_v1",
+        localTexts: "typetrainer_local_texts_v1",
+        github: "typetrainer_github_sync_v1",
+      };
+
+      const DEFAULT_GITHUB = {
+        owner: "ljaswanthsk",
+        repo: "typetrainer",
+        branch: "main",
+        path: "data/scores.json",
+        token: "",
+        enabled: false,
+        lastSyncAt: null,
+        lastError: null,
+      };
+
+      const MIN_FONT = 16;
+      const MAX_FONT = 44;
+      const FONT_STEP = 2;
+      const MAX_RESULTS_TOMBSTONES = 500;
+      const MAX_PASSAGES = 40;
+      const MAX_LOCAL_TEXTS = 20;
+
+      const PRESETS = {
+        english: {
+          title: "English Prose",
+          text:
+            "Consistency beats intensity when building real typing speed. Keep your wrists relaxed, let your eyes read a word or two ahead of your fingers, and trust your home row position. Accurate rhythm naturally turns into effortless pace over just a few weeks of calm daily practice.",
+        },
+        numbers: {
+          title: "Numbers & Symbols",
+          text:
+            "Order #48291 (FY 2026-27): 14 units @ $129.50 = $1,813.00; discount 7.5% -> $1,677.03 net.\nRef: SEBI/HO/2027/01 [rev. 3.2] | Tel: +91-22-2644-9000 | Ratio: 18.4% & 0.92x.",
+        },
+        python: {
+          title: "Python Snippet",
+          text:
+            "def moving_average(values, window=3):\n    if window <= 0:\n        raise ValueError(\"window must be positive\")\n    out = []\n    for i in range(len(values) - window + 1):\n        chunk = values[i:i + window]\n        out.append(round(sum(chunk) / window, 2))\n    return out",
+        },
+        javascript: {
+          title: "JavaScript Snippet",
+          text:
+            "const groupBy = (items, keyFn) => {\n    return items.reduce((acc, item) => {\n        const key = keyFn(item);\n        (acc[key] ??= []).push(item);\n        return acc;\n    }, {});\n};",
+        },
+        quotes: {
+          title: "Formal Paragraph",
+          text:
+            "Transparent disclosure, prudent risk management, and timely compliance form the backbone of resilient capital markets. Every stakeholder benefits when instructions are stated plainly, verified independently, and documented with care for future review.",
+        },
+      };
+
+      /* ===================== STATE ===================== */
+      const $ = (id) => document.getElementById(id);
+
+      let theme = "dark";
+      let userName = "";
+      let fontSize = 30;
+      let options = { strict: false, allowBackspace: true, sound: false };
+      let results = [];
+      let passages = [];
+      let deletedIds = [];
+      let deletedPassageIds = [];
+      let syncedIds = new Set();
+      let localTexts = {}; // resultId -> full text (kept local only)
+      let ghConfig = { ...DEFAULT_GITHUB };
+
+      let currentView = "pad";
+      let syncState = "local"; // "local" | "syncing" | "synced" | "error" | "readonly"
+      let syncInFlight = false;
+      let syncPending = false;
+      let activeSessionModalId = null;
+      let confirmResolver = null;
+      let audioCtx = null;
+      let noiseBuffer = null;
+
+      // Typing runtime state
+      let targetText = "";
+      let targetTitle = "";
+      let WORDS = [];
+      let wordOfChar = new Int32Array(0);
+      let charSpans = [];
+      let startTs = null;
+      let timerId = null;
+      let finished = false;
+      let paused = false;
+      let pausedAt = null;
+      let isFocused = false;
+      let isComposing = false;
+      let totalKeys = 0;
+      let correctKeys = 0;
+      let prevLen = 0;
+      let prevCurIdx = -1;
+      let samples = [];
+      let lastSampleSec = 0;
+      let errorsInCurrentSec = 0;
+      let strictMistakes = [];
+      let lastResultRecord = null;
+      let lastResultFullTyped = "";
+      let lastResultFullTarget = "";
+      let reviewVisible = false;
+      let strictErrTimer = null;
+
+      /* ===================== STORAGE HELPERS ===================== */
+      function lsGet(key, fallback = null) {
+        try {
+          const val = localStorage.getItem(key);
+          return val === null ? fallback : val;
+        } catch {
+          return fallback;
+        }
+      }
+      function lsSet(key, value) {
+        try {
+          localStorage.setItem(key, value);
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      function lsGetJson(key, fallback) {
+        const raw = lsGet(key, null);
+        if (!raw) return fallback;
+        try {
+          const parsed = JSON.parse(raw);
+          return parsed === null || parsed === undefined ? fallback : parsed;
+        } catch {
+          return fallback;
+        }
+      }
+      function lsSetJson(key, value) {
+        return lsSet(key, JSON.stringify(value));
+      }
+
+      /* ===================== TEXT & FORMAT HELPERS ===================== */
+      function cleanText(raw) {
+        return String(raw || "")
+          .replace(/\r\n/g, "\n")
+          .replace(/\r/g, "\n")
+          .replace(/\t/g, "    ")
+          .replace(/\u00a0/g, " ")
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/[\u201c\u201d]/g, '"')
+          .split("\n")
+          .map((l) => l.replace(/[ \t]+$/g, ""))
+          .join("\n")
+          .replace(/^\n+|\n+$/g, "");
+      }
+
+      function deriveTitle(text) {
+        const firstLine = (text.split("\n").find((l) => l.trim().length > 0) || "").trim();
+        const words = firstLine.split(/\s+/).slice(0, 6).join(" ");
+        if (!words) return "Untitled Passage";
+        return words.length > 42 ? words.slice(0, 39).trimEnd() + "…" : words;
+      }
+
+      function makeId(prefix) {
+        const rand = Math.random().toString(36).slice(2, 8);
+        return `${prefix}_${Date.now()}_${rand}`;
+      }
+
+      function fmtClock(s) {
+        s = Math.max(0, Math.floor(s));
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+      }
+
+      function fmtHMS(s) {
+        s = Math.max(0, Math.round(s));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        return [h, m, sec].map((n) => String(n).padStart(2, "0")).join(":");
+      }
+
+      function fmtDuration(s) {
+        s = Math.max(0, Math.round(s));
+        if (s < 60) return s + "s";
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const rem = s % 60;
+        if (h > 0) return m ? `${h}h ${m}m` : `${h}h`;
+        return rem ? `${m}m ${rem}s` : `${m}m`;
+      }
+
+      function fmtDateShort(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "–";
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      }
+
+      function fmtDateTime(iso) {
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "–";
+        return d.toLocaleString(undefined, {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      function utf8ToBase64(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function base64ToUtf8(b64) {
+        const clean = String(b64 || "").replace(/\s+/g, "");
+        const bin = atob(clean);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function csvCell(val) {
+        let s = String(val ?? "");
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return `"${s.replace(/"/g, '""')}"`;
+      }
+
+      function cssVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      function showToast(msg, kind = "info", duration = 3200) {
+        const container = $("toast-container");
+        while (container.children.length >= 2) {
+          container.firstElementChild.remove();
+        }
+        const el = document.createElement("div");
+        el.className = `toast ${kind}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.2s ease";
+          setTimeout(() => el.remove(), 220);
+        }, duration);
+      }
+
+      /* ===================== VINTAGE TYPEWRITER SOUND ===================== */
+      function ensureAudio() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        if (!noiseBuffer) {
+          const len = Math.floor(audioCtx.sampleRate * 0.16);
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            // Warm woody/metallic noise blend instead of harsh hiss
+            last = (last + 0.35 * white) / 1.35;
+            data[i] = white * 0.72 + last * 0.45;
+          }
+        }
+        return audioCtx;
+      }
+
+      function playNoiseBurst(ctx, t, { duration, freq, q, gain, type = "bandpass", freqEnd = null, offset = 0 }) {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = type;
+        filter.frequency.setValueAtTime(freq, t);
+        if (freqEnd !== null) filter.frequency.exponentialRampToValueAtTime(freqEnd, t + duration);
+        filter.Q.setValueAtTime(q, t);
+
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gain, t + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
+        src.connect(filter);
+        filter.connect(g);
+        g.connect(ctx.destination);
+        const safeOffset = Math.max(0, Math.min(offset, noiseBuffer.duration - duration - 0.005));
+        src.start(t, safeOffset, duration + 0.01);
+      }
+
+      function playToneDrop(ctx, t, { f0, f1, duration, gain, type = "triangle" }) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, t);
+        osc.frequency.exponentialRampToValueAtTime(f1, t + duration);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gain, t + 0.0018);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.01);
+      }
+
+      function playTypewriterBell(ctx, t, volume = 0.08) {
+        // Classic typewriter carriage-return bell with metallic overtones
+        const partials = [
+          { f: 2349, g: 1.0, d: 0.48 },
+          { f: 4722, g: 0.42, d: 0.28 },
+          { f: 3530, g: 0.22, d: 0.32 },
+        ];
+        for (const p of partials) {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(p.f, t);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(volume * p.g, t + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + p.d);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + p.d + 0.02);
+        }
+      }
+
+      function playTypewriter(kind = "key") {
+        if (!options.sound) return;
+        try {
+          const ctx = ensureAudio();
+          if (!ctx) return;
+          const t = ctx.currentTime;
+          const r = () => Math.random();
+
+          if (kind === "return") {
+            // Lever clack + quick carriage zip + iconic bell "ding!"
+            playNoiseBurst(ctx, t, { duration: 0.024, freq: 1150, q: 1.1, gain: 0.22, offset: r() * 0.05 });
+            playNoiseBurst(ctx, t + 0.015, { duration: 0.095, freq: 1700, freqEnd: 880, q: 1.6, gain: 0.11, offset: r() * 0.03 });
+            playTypewriterBell(ctx, t + 0.025, 0.08);
+            return;
+          }
+          if (kind === "space") {
+            // Chunky low spacebar thunk
+            playNoiseBurst(ctx, t, { duration: 0.028, freq: 760 + r() * 140, q: 0.9, gain: 0.26, offset: r() * 0.06 });
+            playToneDrop(ctx, t, { f0: 155 + r() * 20, f1: 58, duration: 0.036, gain: 0.16, type: "triangle" });
+            playNoiseBurst(ctx, t + 0.012, { duration: 0.014, freq: 2400 + r() * 400, q: 1.8, gain: 0.05, offset: r() * 0.06 });
+            return;
+          }
+          if (kind === "backspace") {
+            // Dry mechanical ratchet back-step
+            playNoiseBurst(ctx, t, { duration: 0.016, freq: 2150 + r() * 350, q: 1.9, gain: 0.16, offset: r() * 0.06 });
+            playNoiseBurst(ctx, t + 0.018, { duration: 0.012, freq: 1450 + r() * 250, q: 1.6, gain: 0.1, offset: r() * 0.06 });
+            return;
+          }
+          if (kind === "error") {
+            // Muted mechanical typebar jam clunk
+            playNoiseBurst(ctx, t, { duration: 0.032, freq: 620 + r() * 90, q: 0.8, gain: 0.28, offset: r() * 0.05 });
+            playToneDrop(ctx, t, { f0: 135, f1: 52, duration: 0.048, gain: 0.18, type: "triangle" });
+            return;
+          }
+          if (kind === "complete") {
+            // End-of-page carriage return bell
+            playTypewriterBell(ctx, t, 0.09);
+            return;
+          }
+
+          // Classic mechanical typebar hammer strike onto ribbon & platen
+          const jitter = 0.88 + r() * 0.24;
+          playNoiseBurst(ctx, t, {
+            duration: 0.016 + r() * 0.006,
+            freq: 2150 * jitter,
+            q: 1.45,
+            gain: 0.24 + r() * 0.05,
+            offset: r() * 0.07,
+          });
+          playNoiseBurst(ctx, t, {
+            duration: 0.007,
+            freq: 4600 * jitter,
+            q: 1.1,
+            type: "highpass",
+            gain: 0.085,
+            offset: r() * 0.07,
+          });
+          playToneDrop(ctx, t, {
+            f0: 235 * jitter,
+            f1: 78,
+            duration: 0.028,
+            gain: 0.11,
+            type: "triangle",
+          });
+          // Subtle key-return spring tick
+          playNoiseBurst(ctx, t + 0.032 + r() * 0.01, {
+            duration: 0.009,
+            freq: 3100 * jitter,
+            q: 2.2,
+            gain: 0.032,
+            offset: r() * 0.07,
+          });
+        } catch {
+          // Ignore audio restrictions
+        }
+      }
+
+      /* ===================== THEME ===================== */
+      function applyTheme(next, persist = true) {
+        theme = next === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", theme);
+        if (persist) lsSet(KEYS.theme, theme);
+
+        const isDark = theme === "dark";
+        $("icon-sun").classList.toggle("hidden", !isDark);
+        $("icon-moon").classList.toggle("hidden", isDark);
+        const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+        $("btn-theme").title = label;
+        $("btn-theme").setAttribute("aria-label", label);
+
+        // Re-render visible SVG charts so theme colors update live
+        if (currentView === "results" && lastResultRecord && !reviewVisible) {
+          requestAnimationFrame(() => renderLineChart(
+            $("res-chart"),
+            $("res-chart-area"),
+            $("res-tooltip"),
+            unpackSamples(lastResultRecord.samples)
+          ));
+        }
+        if (currentView === "history") {
+          requestAnimationFrame(renderHistoryChart);
+        }
+        if (!$("modal-session").classList.contains("hidden") && activeSessionModalId) {
+          const rec = results.find((r) => r.id === activeSessionModalId);
+          if (rec) {
+            requestAnimationFrame(() => renderLineChart(
+              $("sess-chart"),
+              $("sess-chart-area"),
+              $("sess-tooltip"),
+              unpackSamples(rec.samples)
+            ));
+          }
+        }
+      }
+
+      /* ===================== DATA PERSISTENCE ===================== */
+      function loadState() {
+        theme = lsGet(KEYS.theme, "dark") === "light" ? "light" : "dark";
+        userName = (lsGet(KEYS.user, "") || "").trim();
+
+        const savedFont = parseInt(lsGet(KEYS.fontSize, "30"), 10);
+        if (!Number.isNaN(savedFont) && savedFont >= MIN_FONT && savedFont <= MAX_FONT) {
+          fontSize = savedFont;
+        }
+
+        const savedOpts = lsGetJson(KEYS.options, null);
+        if (savedOpts && typeof savedOpts === "object") {
+          options = {
+            strict: Boolean(savedOpts.strict),
+            allowBackspace: savedOpts.allowBackspace !== false,
+            sound: Boolean(savedOpts.sound),
+          };
+        }
+
+        const rawRes = lsGetJson(KEYS.results, []);
+        results = Array.isArray(rawRes) ? rawRes.filter(isValidResult).sort(byNewest) : [];
+
+        const rawPas = lsGetJson(KEYS.passages, []);
+        passages = Array.isArray(rawPas) ? rawPas.filter(isValidPassage) : [];
+
+        const rawDel = lsGetJson(KEYS.deletedIds, []);
+        deletedIds = Array.isArray(rawDel) ? rawDel.filter((x) => typeof x === "string") : [];
+
+        const rawDelP = lsGetJson(KEYS.deletedPassageIds, []);
+        deletedPassageIds = Array.isArray(rawDelP) ? rawDelP.filter((x) => typeof x === "string") : [];
+
+        const rawSynced = lsGetJson(KEYS.syncedIds, []);
+        syncedIds = new Set(Array.isArray(rawSynced) ? rawSynced : []);
+
+        const rawTexts = lsGetJson(KEYS.localTexts, {});
+        localTexts = rawTexts && typeof rawTexts === "object" ? rawTexts : {};
+
+        const savedGh = lsGetJson(KEYS.github, null);
+        if (savedGh && typeof savedGh === "object") {
+          ghConfig = {
+            ...DEFAULT_GITHUB,
+            ...savedGh,
+            owner: String(savedGh.owner || DEFAULT_GITHUB.owner).trim(),
+            repo: String(savedGh.repo || DEFAULT_GITHUB.repo).trim(),
+            branch: String(savedGh.branch || DEFAULT_GITHUB.branch).trim(),
+            path: String(savedGh.path || DEFAULT_GITHUB.path).trim().replace(/^\/+/, ""),
+            token: String(savedGh.token || "").trim(),
+          };
+          ghConfig.enabled = Boolean(ghConfig.token && ghConfig.owner && ghConfig.repo);
+        }
+      }
+
+      function saveResultsLocal() {
+        lsSetJson(KEYS.results, results);
+        lsSetJson(KEYS.deletedIds, deletedIds.slice(-MAX_RESULTS_TOMBSTONES));
+        lsSetJson(KEYS.syncedIds, Array.from(syncedIds));
+      }
+
+      function savePassagesLocal() {
+        lsSetJson(KEYS.passages, passages.slice(0, MAX_PASSAGES));
+        lsSetJson(KEYS.deletedPassageIds, deletedPassageIds.slice(-200));
+      }
+
+      function saveLocalText(id, text) {
+        localTexts[id] = text;
+        const keys = Object.keys(localTexts);
+        if (keys.length > MAX_LOCAL_TEXTS) {
+          const dropCount = keys.length - MAX_LOCAL_TEXTS;
+          for (let i = 0; i < dropCount; i++) delete localTexts[keys[i]];
+        }
+        lsSetJson(KEYS.localTexts, localTexts);
+      }
+
+      function saveGhConfig() {
+        lsSetJson(KEYS.github, ghConfig);
+      }
+
+      function isValidResult(r) {
+        return (
+          r &&
+          typeof r === "object" &&
+          typeof r.id === "string" &&
+          typeof r.wpm === "number" &&
+          Number.isFinite(r.wpm)
+        );
+      }
+
+      function isValidPassage(p) {
+        return (
+          p &&
+          typeof p === "object" &&
+          typeof p.id === "string" &&
+          typeof p.text === "string" &&
+          p.text.length >= 5
+        );
+      }
+
+      function byNewest(a, b) {
+        return new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime();
+      }
+
+      function packSamples(series) {
+        return downsampleSeries(series, 40).map((p) => [
+          Number(p.t.toFixed ? p.t.toFixed(2) : p.t),
+          Math.round(p.wpm),
+          Math.round(p.raw),
+          Math.round(p.errors || 0),
+        ]);
+      }
+
+      function unpackSamples(packed) {
+        if (!Array.isArray(packed) || !packed.length) return [];
+        return packed.map((p) =>
+          Array.isArray(p)
+            ? { t: Number(p[0]) || 0, wpm: Number(p[1]) || 0, raw: Number(p[2]) || 0, errors: Number(p[3]) || 0 }
+            : { t: Number(p.t) || 0, wpm: Number(p.wpm) || 0, raw: Number(p.raw) || 0, errors: Number(p.errors) || 0 }
+        );
+      }
+
+      function buildStorePayload() {
+        return {
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          results: results.slice().sort(byNewest),
+          passages: passages.slice(0, MAX_PASSAGES),
+          deletedIds: deletedIds.slice(-MAX_RESULTS_TOMBSTONES),
+          deletedPassageIds: deletedPassageIds.slice(-200),
+        };
+      }
+
+      function mergeRemotePayload(remoteObj, markAllRemoteSynced = true) {
+        const remoteResults = Array.isArray(remoteObj)
+          ? remoteObj
+          : Array.isArray(remoteObj?.results)
+          ? remoteObj.results
+          : [];
+        const remotePassages = Array.isArray(remoteObj?.passages) ? remoteObj.passages : [];
+        const remoteDelIds = Array.isArray(remoteObj?.deletedIds) ? remoteObj.deletedIds : [];
+        const remoteDelPIds = Array.isArray(remoteObj?.deletedPassageIds) ? remoteObj.deletedPassageIds : [];
+
+        const delSet = new Set([...deletedIds, ...remoteDelIds]);
+        const delPSet = new Set([...deletedPassageIds, ...remoteDelPIds]);
+
+        const resMap = new Map();
+        for (const r of remoteResults) {
+          if (isValidResult(r) && !delSet.has(r.id)) {
+            resMap.set(r.id, r);
+            if (markAllRemoteSynced) syncedIds.add(r.id);
+          }
+        }
+        for (const r of results) {
+          if (isValidResult(r) && !delSet.has(r.id)) {
+            if (!resMap.has(r.id)) resMap.set(r.id, r);
+          }
+        }
+
+        const pasMap = new Map();
+        for (const p of remotePassages) {
+          if (isValidPassage(p) && !delPSet.has(p.id)) pasMap.set(p.id, p);
+        }
+        for (const p of passages) {
+          if (isValidPassage(p) && !delPSet.has(p.id)) {
+            const existing = pasMap.get(p.id);
+            if (!existing || new Date(p.updatedAt || 0) >= new Date(existing.updatedAt || 0)) {
+              pasMap.set(p.id, p);
+            }
+          }
+        }
+
+        results = Array.from(resMap.values()).sort(byNewest);
+        passages = Array.from(pasMap.values())
+          .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+          .slice(0, MAX_PASSAGES);
+        deletedIds = Array.from(delSet).slice(-MAX_RESULTS_TOMBSTONES);
+        deletedPassageIds = Array.from(delPSet).slice(-200);
+
+        saveResultsLocal();
+        savePassagesLocal();
+      }
+
+      /* ===================== GITHUB SYNC ENGINE ===================== */
+      function encodePath(path) {
+        return path
+          .split("/")
+          .filter(Boolean)
+          .map(encodeURIComponent)
+          .join("/");
+      }
+
+      function updateSyncUI(message) {
+        const dot = $("header-sync-dot");
+        const label = $("header-sync-label");
+        const footer = $("footer-status");
+        const resBadge = $("res-sync-badge");
+        dot.className = "sync-dot";
+
+        const unsyncedCount = results.filter((r) => !syncedIds.has(r.id)).length;
+
+        if (syncState === "syncing") {
+          dot.classList.add("syncing");
+          label.textContent = "Syncing…";
+          footer.textContent = "Syncing typing history with GitHub…";
+          if (resBadge && lastResultRecord) {
+            resBadge.className = "pill gold";
+            resBadge.textContent = "Syncing to GitHub…";
+          }
+        } else if (syncState === "synced") {
+          dot.classList.add("synced");
+          label.textContent = unsyncedCount ? `Sync (${unsyncedCount})` : "Synced";
+          const when = ghConfig.lastSyncAt
+            ? new Date(ghConfig.lastSyncAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+            : "just now";
+          footer.textContent = `Auto-synced with ${ghConfig.owner}/${ghConfig.repo} (${when})`;
+          if (resBadge && lastResultRecord) {
+            if (syncedIds.has(lastResultRecord.id)) {
+              resBadge.className = "pill ok";
+              resBadge.textContent = "✓ Saved to GitHub";
+            } else {
+              resBadge.className = "pill";
+              resBadge.textContent = "Saved locally";
+            }
+          }
+        } else if (syncState === "error") {
+          dot.classList.add("error");
+          label.textContent = "Sync err";
+          footer.textContent = message || ghConfig.lastError || "GitHub sync error — scores safely saved locally.";
+          if (resBadge && lastResultRecord) {
+            resBadge.className = "pill bad";
+            resBadge.innerHTML = 'Saved locally · <button type="button" class="pill-link" id="btn-inline-retry-sync">Retry sync</button>';
+            const retryBtn = $("btn-inline-retry-sync");
+            if (retryBtn) retryBtn.addEventListener("click", () => syncWithGitHub({ mode: "push", notify: true }));
+          }
+        } else if (syncState === "readonly") {
+          dot.classList.add("readonly");
+          label.textContent = "Public";
+          footer.textContent = `Loaded public scores from ${ghConfig.owner}/${ghConfig.repo}. Add a token to auto-save new tests.`;
+          if (resBadge && lastResultRecord) {
+            resBadge.className = "pill";
+            resBadge.innerHTML = 'Saved locally · <button type="button" class="pill-link" id="btn-inline-setup-sync">Auto-save to GitHub</button>';
+            const sBtn = $("btn-inline-setup-sync");
+            if (sBtn) sBtn.addEventListener("click", openSyncModal);
+          }
+        } else {
+          label.textContent = "Sync";
+          footer.textContent = "Scores saved in this browser. Connect GitHub Sync to back up across devices.";
+          if (resBadge && lastResultRecord) {
+            resBadge.className = "pill";
+            resBadge.innerHTML = 'Saved locally · <button type="button" class="pill-link" id="btn-inline-setup-sync">Connect GitHub</button>';
+            const sBtn = $("btn-inline-setup-sync");
+            if (sBtn) sBtn.addEventListener("click", openSyncModal);
+          }
+        }
+
+        const lastInfo = $("sync-last-info");
+        if (lastInfo) {
+          if (ghConfig.enabled && ghConfig.lastError) {
+            lastInfo.textContent = `Last error: ${ghConfig.lastError}`;
+            lastInfo.style.color = "var(--bad-text)";
+          } else if (ghConfig.enabled && ghConfig.lastSyncAt) {
+            lastInfo.textContent = `Connected to ${ghConfig.owner}/${ghConfig.repo} (${ghConfig.branch}) · Last synced ${fmtDateTime(ghConfig.lastSyncAt)}`;
+            lastInfo.style.color = "var(--success)";
+          } else if (ghConfig.enabled) {
+            lastInfo.textContent = `Token configured for ${ghConfig.owner}/${ghConfig.repo}. Click Save & Sync to test.`;
+            lastInfo.style.color = "var(--text-muted)";
+          } else {
+            lastInfo.textContent = "Not connected yet. Scores are still saved locally in this browser.";
+            lastInfo.style.color = "var(--text-dim)";
+          }
+        }
+        $("btn-sync-disconnect").classList.toggle("hidden", !ghConfig.token);
+      }
+
+      async function ghFetchRemoteFile() {
+        const apiPath = encodePath(ghConfig.path);
+        const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${apiPath}?ref=${encodeURIComponent(ghConfig.branch)}&t=${Date.now()}`;
+        const res = await fetch(url, {
+          method: "GET",
+          cache: "no-store",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${ghConfig.token}`,
+          },
+        });
+
+        if (res.status === 404) {
+          // Verify whether the repo itself is missing vs just the file
+          const repoCheck = await fetch(
+            `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}`,
+            {
+              method: "GET",
+              cache: "no-store",
+              headers: {
+                Accept: "application/vnd.github+json",
+                Authorization: `Bearer ${ghConfig.token}`,
+              },
+            }
+          );
+          if (!repoCheck.ok) {
+            throw new Error(formatGhHttpError(repoCheck.status, "Repository not found or token lacks access."));
+          }
+          return { exists: false, sha: null, data: null };
+        }
+
+        if (!res.ok) {
+          throw new Error(formatGhHttpError(res.status));
+        }
+
+        const meta = await res.json();
+        let text = "";
+        if (meta.content) {
+          text = base64ToUtf8(meta.content);
+        } else if (meta.download_url) {
+          const dl = await fetch(meta.download_url, { cache: "no-store" });
+          if (!dl.ok) throw new Error("Failed to download large scores file from GitHub.");
+          text = await dl.text();
+        }
+        let parsed = null;
+        if (text.trim()) {
+          try {
+            parsed = JSON.parse(text);
+          } catch {
+            parsed = null;
+          }
+        }
+        return { exists: true, sha: meta.sha || null, data: parsed, rawText: text };
+      }
+
+      async function ghPutRemoteFile(payloadObj, sha, commitMessage) {
+        const apiPath = encodePath(ghConfig.path);
+        const url = `https://api.github.com/repos/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/contents/${apiPath}`;
+        const jsonStr = JSON.stringify(payloadObj, null, 2) + "\n";
+        const body = {
+          message: commitMessage,
+          content: utf8ToBase64(jsonStr),
+          branch: ghConfig.branch,
+        };
+        if (sha) body.sha = sha;
+
+        const res = await fetch(url, {
+          method: "PUT",
+          cache: "no-store",
+          headers: {
+            Accept: "application/vnd.github+json",
+            Authorization: `Bearer ${ghConfig.token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+
+        if (!res.ok) {
+          const err = new Error(formatGhHttpError(res.status));
+          err.status = res.status;
+          throw err;
+        }
+        return res.json();
+      }
+
+      function formatGhHttpError(status, fallback) {
+        if (status === 401) return "Invalid or expired GitHub token (401).";
+        if (status === 403) return "Permission denied — ensure Contents: Read and write (403).";
+        if (status === 404) return fallback || "Repository, branch, or file not found (404).";
+        if (status === 409) return "Sync conflict with another device (409).";
+        if (status === 422) return "Invalid branch or file SHA (422).";
+        return fallback || `GitHub API error (${status}).`;
+      }
+
+      function canonicalSnapshot(obj) {
+        return JSON.stringify({
+          results: (obj?.results || []).map((r) => r.id).sort(),
+          passages: (obj?.passages || []).map((p) => `${p.id}:${p.updatedAt || ""}`).sort(),
+          deletedIds: (obj?.deletedIds || []).slice().sort(),
+          deletedPassageIds: (obj?.deletedPassageIds || []).slice().sort(),
+        });
+      }
+
+      async function syncWithGitHub({ mode = "push", commitMessage = null, notify = false } = {}) {
+        if (!ghConfig.enabled) return false;
+        if (!navigator.onLine) {
+          syncState = "error";
+          ghConfig.lastError = "Offline — saved locally. Will auto-sync when online.";
+          updateSyncUI();
+          if (notify) showToast("Offline — will sync when back online.", "err");
+          return false;
+        }
+        if (syncInFlight) {
+          syncPending = true;
+          return false;
+        }
+
+        syncInFlight = true;
+        syncState = "syncing";
+        ghConfig.lastError = null;
+        updateSyncUI();
+
+        try {
+          let success = false;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const remote = await ghFetchRemoteFile();
+            const remoteSnap = remote.exists && remote.data ? canonicalSnapshot(remote.data) : null;
+
+            if (remote.exists && remote.data) {
+              mergeRemotePayload(remote.data, true);
+            }
+
+            const mergedPayload = buildStorePayload();
+            const mergedSnap = canonicalSnapshot(mergedPayload);
+
+            // Push only if remote is missing or content actually differs
+            const shouldPush = mode === "push" || !remote.exists || mergedSnap !== remoteSnap;
+            if (!shouldPush || (remote.exists && mergedSnap === remoteSnap)) {
+              for (const r of results) syncedIds.add(r.id);
+              saveResultsLocal();
+              success = true;
+              break;
+            }
+
+            const msg = commitMessage || `TypeTrainer: sync history (${results.length} results)`;
+            try {
+              await ghPutRemoteFile(mergedPayload, remote.sha, msg);
+              for (const r of results) syncedIds.add(r.id);
+              saveResultsLocal();
+              success = true;
+              break;
+            } catch (putErr) {
+              if ((putErr.status === 409 || putErr.status === 422) && attempt < 2) {
+                continue; // Re-fetch latest SHA, re-merge, retry
+              }
+              throw putErr;
+            }
+          }
+
+          if (success) {
+            ghConfig.lastSyncAt = new Date().toISOString();
+            ghConfig.lastError = null;
+            saveGhConfig();
+            syncState = "synced";
+            refreshCountsAndViews();
+            updateSyncUI();
+            if (notify) showToast("Synced with GitHub!", "ok");
+            return true;
+          }
+          return false;
+        } catch (err) {
+          ghConfig.lastError = err?.message || "Sync failed.";
+          saveGhConfig();
+          syncState = "error";
+          updateSyncUI();
+          if (notify) showToast(ghConfig.lastError, "err", 4500);
+          return false;
+        } finally {
+          syncInFlight = false;
+          if (syncPending) {
+            syncPending = false;
+            setTimeout(() => syncWithGitHub({ mode: "push" }), 180);
+          }
+        }
+      }
+
+      async function tryLoadPublicScores(notify = false) {
+        const urls = [];
+        if (location.protocol === "http:" || location.protocol === "https:") {
+          urls.push(`./${ghConfig.path.replace(/^\/+/, "")}?t=${Date.now()}`);
+        }
+        if (ghConfig.owner && ghConfig.repo) {
+          urls.push(
+            `https://raw.githubusercontent.com/${encodeURIComponent(ghConfig.owner)}/${encodeURIComponent(ghConfig.repo)}/${encodeURIComponent(ghConfig.branch)}/${encodePath(ghConfig.path)}?t=${Date.now()}`
+          );
+        }
+
+        for (const u of urls) {
+          try {
+            const res = await fetch(u, { cache: "no-store" });
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && (Array.isArray(data) || Array.isArray(data.results) || Array.isArray(data.passages))) {
+              const hasRemoteItems = Array.isArray(data)
+                ? data.length > 0
+                : Boolean((data.results && data.results.length) || (data.passages && data.passages.length));
+              if (hasRemoteItems) {
+                mergeRemotePayload(data, true);
+                if (!ghConfig.enabled) syncState = "readonly";
+                refreshCountsAndViews();
+                updateSyncUI();
+                if (notify) showToast("Loaded public scores from GitHub.", "ok");
+                return true;
+              }
+              if (notify) showToast("Public scores file is empty so far.", "info");
+              return false;
+            }
+          } catch {
+            // Try next URL quietly
+          }
+        }
+        if (notify) showToast("No public scores file found yet.", "err");
+        return false;
+      }
+
+      /* ===================== PROFILE & WELCOME ===================== */
+      function getKnownNames() {
+        const set = new Set();
+        if (userName) set.add(userName);
+        for (const r of results) {
+          if (r.name && String(r.name).trim()) set.add(String(r.name).trim());
+        }
+        return Array.from(set).sort((a, b) => a.localeCompare(b));
+      }
+
+      function updateProfileHeader() {
+        const label = userName || "Set name";
+        $("user-name-label").textContent = label;
+        $("user-avatar").textContent = userName ? userName.trim()[0].toUpperCase() : "?";
+        $("btn-profile").title = userName ? `Signed in as ${userName} — click to edit` : "Set your name";
+      }
+
+      function openWelcomeModal(isFirstTime = false) {
+        $("welcome-title").textContent = isFirstTime ? "Welcome to TypeTrainer" : "Your Profile";
+        $("welcome-sub").textContent = isFirstTime
+          ? "Enter your name once — we'll remember it in this browser and tag all your typing scores."
+          : "Update your name or switch between saved profiles on this device.";
+        $("btn-welcome-submit").textContent = isFirstTime ? "Start Typing →" : "Save name";
+        $("btn-welcome-close").classList.toggle("hidden", isFirstTime);
+        $("btn-reset-local").classList.toggle("hidden", isFirstTime);
+        $("input-user-name").value = userName;
+
+        // Show existing names from synced/local history
+        const names = getKnownNames();
+        const wrap = $("existing-profiles-wrap");
+        const container = $("existing-profiles");
+        container.innerHTML = "";
+        if (names.length > 0) {
+          wrap.classList.remove("hidden");
+          for (const n of names) {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "chip" + (n === userName ? " active" : "");
+            b.textContent = n;
+            b.addEventListener("click", () => {
+              $("input-user-name").value = n;
+              $("input-user-name").focus();
+            });
+            container.appendChild(b);
+          }
+        } else {
+          wrap.classList.add("hidden");
+        }
+
+        // Personal stats summary when editing profile
+        const summaryBox = $("profile-summary-box");
+        if (!isFirstTime && userName) {
+          const mine = results.filter((r) => (r.name || "").toLowerCase() === userName.toLowerCase());
+          const valid = mine.filter((r) => !r.short && r.duration >= 5);
+          const best = valid.length ? Math.max(...valid.map((r) => r.wpm)) : 0;
+          const totalSec = mine.reduce((a, r) => a + (r.duration || 0), 0);
+          summaryBox.classList.remove("hidden");
+          summaryBox.textContent = "";
+          const strong = document.createElement("strong");
+          strong.textContent = `${mine.length} tests completed`;
+          summaryBox.appendChild(strong);
+          summaryBox.appendChild(
+            document.createTextNode(
+              ` · Best WPM: ${best || "–"} · Total practice: ${fmtDuration(totalSec)}`
+            )
+          );
+        } else {
+          summaryBox.classList.add("hidden");
+        }
+
+        $("modal-welcome").classList.remove("hidden");
+        setTimeout(() => $("input-user-name").focus(), 40);
+      }
+
+      function closeWelcomeModal(force = false) {
+        if (!force && !userName) return;
+        $("modal-welcome").classList.add("hidden");
+      }
+
+      /* ===================== NAVIGATION ===================== */
+      function switchView(name) {
+        currentView = name;
+        $("view-pad").classList.toggle("hidden", name !== "pad");
+        $("view-practice").classList.toggle("hidden", name !== "practice");
+        $("view-results").classList.toggle("hidden", name !== "results");
+        $("view-history").classList.toggle("hidden", name !== "history");
+
+        document.querySelectorAll(".nav-tab").forEach((tab) => {
+          const target = tab.dataset.nav;
+          const active = target === name || (target === "practice" && name === "results");
+          tab.classList.toggle("active", active);
+        });
+
+        if (name === "history") {
+          renderHistoryView();
+        } else if (name === "practice") {
+          if (finished && lastResultRecord) {
+            currentView = "results";
+            $("view-practice").classList.add("hidden");
+            $("view-results").classList.remove("hidden");
+            if (!reviewVisible) {
+              requestAnimationFrame(() =>
+                renderLineChart(
+                  $("res-chart"),
+                  $("res-chart-area"),
+                  $("res-tooltip"),
+                  unpackSamples(lastResultRecord.samples)
+                )
+              );
+            }
+            return;
+          }
+          if (!targetText) {
+            const candidate = cleanText($("pad-textarea").value) || PRESETS.english.text;
+            const candidateTitle = $("pad-title").value.trim() || deriveTitle(candidate);
+            loadTargetAndStart(candidate, candidateTitle, false);
+          } else {
+            setTimeout(() => {
+              scrollToCursor();
+              updateOverflowFade();
+              focusInput();
+            }, 50);
+          }
+        } else if (name === "pad") {
+          pauseNow();
+          renderSavedPassages();
+          updatePadMeta();
+        }
+      }
+
+      function refreshCountsAndViews() {
+        $("nav-history-count").textContent = String(results.length);
+        renderSavedPassages();
+        if (currentView === "history") renderHistoryView();
+      }
+
+      /* ===================== TEXT PAD ===================== */
+      function updatePadMeta() {
+        const cleaned = cleanText($("pad-textarea").value);
+        const trimmed = cleaned.trim();
+        const words = trimmed ? trimmed.split(/\s+/).length : 0;
+        const chars = cleaned.length;
+        $("pad-words").textContent = String(words);
+        $("pad-chars").textContent = String(chars);
+        const estSec = Math.round((words / 40) * 60);
+        $("pad-est").textContent = `~${fmtClock(estSec)} at 40 wpm`;
+      }
+
+      function savePadDraft() {
+        lsSet(KEYS.draft, $("pad-textarea").value);
+        lsSet(KEYS.draftTitle, $("pad-title").value);
+      }
+
+      function saveOptions() {
+        lsSetJson(KEYS.options, options);
+        syncSoundIcons();
+      }
+
+      function syncSoundIcons() {
+        $("icon-vol-off").classList.toggle("hidden", options.sound);
+        $("icon-vol-on").classList.toggle("hidden", !options.sound);
+        $("btn-sound-toggle").classList.toggle("active", options.sound);
+        $("opt-sound").checked = options.sound;
+      }
+
+      function renderSavedPassages() {
+        const card = $("saved-passages-card");
+        const list = $("saved-passages-list");
+        list.innerHTML = "";
+        if (!passages.length) {
+          card.classList.add("hidden");
+          return;
+        }
+        card.classList.remove("hidden");
+        $("saved-passages-count").textContent = `${passages.length} saved`;
+
+        for (const p of passages) {
+          const item = document.createElement("div");
+          item.className = "saved-item";
+
+          const top = document.createElement("div");
+          const nm = document.createElement("div");
+          nm.className = "saved-item-name";
+          nm.textContent = p.title || deriveTitle(p.text);
+          const snip = document.createElement("div");
+          snip.className = "saved-item-snip";
+          snip.textContent = p.text;
+          top.appendChild(nm);
+          top.appendChild(snip);
+
+          const foot = document.createElement("div");
+          foot.className = "saved-item-foot";
+          const wCount = p.text.trim().split(/\s+/).length;
+          const meta = document.createElement("span");
+          meta.textContent = `${wCount} words`;
+
+          const btns = document.createElement("div");
+          btns.className = "saved-item-btns";
+          const loadBtn = document.createElement("button");
+          loadBtn.type = "button";
+          loadBtn.className = "mini-btn";
+          loadBtn.textContent = "Practice";
+          loadBtn.addEventListener("click", () => {
+            $("pad-title").value = p.title || "";
+            $("pad-textarea").value = p.text;
+            savePadDraft();
+            updatePadMeta();
+            loadTargetAndStart(p.text, p.title || deriveTitle(p.text), true);
+          });
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-btn del";
+          delBtn.textContent = "×";
+          delBtn.title = "Delete saved passage";
+          delBtn.addEventListener("click", () => {
+            passages = passages.filter((x) => x.id !== p.id);
+            deletedPassageIds.push(p.id);
+            savePassagesLocal();
+            renderSavedPassages();
+            if (ghConfig.enabled) {
+              syncWithGitHub({ mode: "push", commitMessage: "TypeTrainer: remove saved passage" });
+            }
+          });
+          btns.appendChild(loadBtn);
+          btns.appendChild(delBtn);
+
+          foot.appendChild(meta);
+          foot.appendChild(btns);
+          item.appendChild(top);
+          item.appendChild(foot);
+          list.appendChild(item);
+        }
+      }
+
+      function startFromPad() {
+        const cleaned = cleanText($("pad-textarea").value);
+        const errEl = $("pad-error");
+        if (cleaned.trim().length < 5) {
+          errEl.textContent = "Please paste or choose a bit more text (at least 5 characters).";
+          errEl.classList.remove("hidden");
+          $("pad-textarea").focus();
+          return;
+        }
+        errEl.classList.add("hidden");
+        let title = $("pad-title").value.trim();
+        // If user replaced preset text with custom text without updating the title, re-derive cleanly
+        const matchedPreset = Object.values(PRESETS).find((p) => p.title === title);
+        if (matchedPreset && cleanText(matchedPreset.text) !== cleaned) {
+          title = deriveTitle(cleaned);
+          $("pad-title").value = title;
+          savePadDraft();
+        }
+        loadTargetAndStart(cleaned, title || deriveTitle(cleaned), true);
+      }
+
+      /* ===================== TYPING ENGINE ===================== */
+      function buildTarget(text, title) {
+        targetText = text;
+        targetTitle = title || deriveTitle(text);
+        $("practice-passage-tag").textContent = targetTitle;
+        $("practice-passage-tag").title = targetTitle;
+
+        WORDS = [];
+        wordOfChar = new Int32Array(targetText.length);
+        wordOfChar.fill(-1);
+        let i = 0;
+        while (i < targetText.length) {
+          if (/\s/.test(targetText[i])) { i++; continue; }
+          const startIdx = i;
+          while (i < targetText.length && !/\s/.test(targetText[i])) {
+            wordOfChar[i] = WORDS.length;
+            i++;
+          }
+          WORDS.push({ start: startIdx, end: i });
+        }
+
+        const disp = $("text-display");
+        disp.innerHTML = "";
+        charSpans = new Array(targetText.length);
+        const frag = document.createDocumentFragment();
+        for (let k = 0; k < targetText.length; k++) {
+          const c = targetText[k];
+          const sp = document.createElement("span");
+          if (c === "\n") {
+            sp.className = "ch nl";
+            const badge = document.createElement("span");
+            badge.className = "nl-badge";
+            badge.textContent = "↵";
+            sp.appendChild(badge);
+            sp.appendChild(document.createTextNode("\n"));
+          } else {
+            sp.className = c === " " ? "ch sp" : "ch";
+            sp.textContent = c;
+          }
+          charSpans[k] = sp;
+          frag.appendChild(sp);
+        }
+        disp.appendChild(frag);
+      }
+
+      function loadTargetAndStart(text, title, shouldSwitch = true) {
+        buildTarget(text, title);
+        resetSession(shouldSwitch);
+        if (shouldSwitch) switchView("practice");
+      }
+
+      function applyFontSize(size, persist) {
+        fontSize = Math.max(MIN_FONT, Math.min(MAX_FONT, size));
+        $("text-display").style.fontSize = fontSize + "px";
+        $("size-readout").textContent = fontSize + "px";
+        $("btn-dec").disabled = fontSize <= MIN_FONT;
+        $("btn-inc").disabled = fontSize >= MAX_FONT;
+        if (persist) lsSet(KEYS.fontSize, String(fontSize));
+        scrollToCursor();
+        updateOverflowFade();
+      }
+
+      function pinCaretToEnd() {
+        const ta = $("box");
+        const len = ta.value.length;
+        try { ta.setSelectionRange(len, len); } catch {}
+      }
+
+      function focusInput() {
+        if (finished || currentView !== "practice") return;
+        const ta = $("box");
+        try { ta.focus({ preventScroll: true }); } catch { ta.focus(); }
+        pinCaretToEnd();
+      }
+
+      function countCompletedWords(len) {
+        let lo = 0, hi = WORDS.length;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (WORDS[mid].end <= len) lo = mid + 1;
+          else hi = mid;
+        }
+        return lo;
+      }
+
+      function updateWordErr(wIdx, v) {
+        if (wIdx < 0 || wIdx >= WORDS.length) return;
+        const w = WORDS[wIdx];
+        let hasErr = false;
+        for (let j = w.start; j < w.end && j < v.length; j++) {
+          if (v[j] !== targetText[j]) { hasErr = true; break; }
+        }
+        for (let j = w.start; j < w.end; j++) {
+          const sp = charSpans[j];
+          sp.classList.toggle("word-err", hasErr && j < v.length && v[j] === targetText[j]);
+        }
+      }
+
+      function updateCharRange(fromIdx, toIdx, v) {
+        const lo = Math.max(0, fromIdx);
+        const hi = Math.min(targetText.length, toIdx);
+        const touched = new Set();
+        for (let i = lo; i < hi; i++) {
+          const sp = charSpans[i];
+          if (!sp) continue;
+          if (i < v.length) {
+            const ok = v[i] === targetText[i];
+            sp.classList.toggle("ok", ok);
+            sp.classList.toggle("bad", !ok);
+          } else {
+            sp.classList.remove("ok", "bad", "word-err");
+          }
+          const wIdx = wordOfChar[i];
+          if (wIdx !== -1) touched.add(wIdx);
+        }
+        for (const wIdx of touched) updateWordErr(wIdx, v);
+      }
+
+      function updateCursor(v) {
+        const nextCurIdx = (!finished && isFocused && v.length < targetText.length) ? v.length : -1;
+        if (prevCurIdx !== -1 && prevCurIdx < charSpans.length && prevCurIdx !== nextCurIdx) {
+          charSpans[prevCurIdx].classList.remove("cur");
+        }
+        if (nextCurIdx !== -1 && charSpans[nextCurIdx]) {
+          charSpans[nextCurIdx].classList.add("cur");
+        }
+        prevCurIdx = nextCurIdx;
+      }
+
+      function flashStrictError(idx) {
+        const sp = charSpans[idx];
+        if (!sp) return;
+        sp.classList.add("cur-err");
+        clearTimeout(strictErrTimer);
+        strictErrTimer = setTimeout(() => sp.classList.remove("cur-err"), 260);
+      }
+
+      function updateOverflowFade() {
+        const disp = $("text-display");
+        const hasMore = (disp.scrollHeight - disp.scrollTop - disp.clientHeight) > 6;
+        $("text-shell").classList.toggle("has-more", hasMore);
+      }
+
+      function scrollToCursor() {
+        const disp = $("text-display");
+        if (!targetText.length) { disp.scrollTop = 0; return; }
+        const idx = Math.min($("box").value.length, targetText.length - 1);
+        const el = charSpans[idx];
+        if (!el) return;
+        const lineH = parseFloat(getComputedStyle(disp).lineHeight) || (fontSize * 1.62);
+        disp.scrollTop = Math.max(0, el.offsetTop - lineH);
+        updateOverflowFade();
+      }
+
+      function updateModePills() {
+        $("pill-strict").classList.toggle("hidden", !options.strict);
+        $("pill-no-bs").classList.toggle("hidden", options.allowBackspace);
+        const parts = ["<kbd>Esc</kbd> to pause"];
+        parts.push(options.allowBackspace ? "Backspace enabled" : "Backspace disabled");
+        parts.push(options.strict ? "Stop on error active" : "Mistakes won't stop completion");
+        $("practice-hint").innerHTML = parts.join(" · ");
+      }
+
+      function updateStatus() {
+        const statusEl = $("status-pill");
+        statusEl.className = "status-pill";
+        if (paused) {
+          statusEl.textContent = "Paused · Esc or type to resume";
+          statusEl.classList.add("warn");
+          return;
+        }
+        if (!isFocused) {
+          statusEl.textContent = startTs ? "Click card to continue" : "Click to start typing";
+          return;
+        }
+        statusEl.classList.add("invisible");
+        statusEl.textContent = "";
+      }
+
+      function updatePauseButton() {
+        const btn = $("btn-pause");
+        btn.disabled = !startTs || finished;
+        if (paused) {
+          btn.textContent = "▶ Resume";
+          btn.classList.add("is-paused");
+        } else {
+          btn.textContent = "⏸ Pause";
+          btn.classList.remove("is-paused");
+        }
+      }
+
+      function updateProgressUI(v) {
+        const doneWords = finished ? WORDS.length : countCompletedWords(v.length);
+        $("stat-words").textContent = `${doneWords}/${WORDS.length}`;
+        const pct = targetText.length ? Math.min(100, (v.length / targetText.length) * 100) : 0;
+        $("progress-fill").style.width = pct.toFixed(2) + "%";
+      }
+
+      function getActiveSecs() {
+        if (!startTs) return 0;
+        const now = paused ? pausedAt : Date.now();
+        return Math.max(0, (now - startTs) / 1000);
+      }
+
+      function computeSpeeds(v, secs) {
+        let correct = 0;
+        let incorrect = 0;
+        for (let i = 0; i < targetText.length; i++) {
+          if (i < v.length) {
+            if (v[i] === targetText[i]) correct++;
+            else incorrect++;
+          }
+        }
+        const mins = Math.max(secs, 0.5) / 60;
+        const wpm = Math.round((correct / 5) / mins);
+        const raw = Math.round((v.length / 5) / mins);
+        const acc = totalKeys ? Math.max(0, Math.min(100, Math.round((correctKeys / totalKeys) * 100))) : 100;
+        return { correct, incorrect, wpm, raw, acc };
+      }
+
+      function recordSamplesIfDue(v, secs) {
+        if (paused || !startTs) return;
+        const wholeSec = Math.floor(secs);
+        while (lastSampleSec < wholeSec) {
+          lastSampleSec++;
+          const sp = computeSpeeds(v, lastSampleSec);
+          samples.push({
+            t: lastSampleSec,
+            wpm: sp.wpm,
+            raw: sp.raw,
+            errors: errorsInCurrentSec,
+          });
+          errorsInCurrentSec = 0;
+        }
+      }
+
+      function updateLiveStats() {
+        if (!startTs) {
+          $("stat-wpm").textContent = "–";
+          $("stat-acc").textContent = "–";
+          $("stat-time").textContent = "0:00";
+          return;
+        }
+        const secs = getActiveSecs();
+        const v = $("box").value;
+        recordSamplesIfDue(v, secs);
+        const sp = computeSpeeds(v, Math.max(secs, 1));
+        $("stat-wpm").textContent = String(sp.wpm);
+        $("stat-acc").textContent = sp.acc + "%";
+        $("stat-time").textContent = fmtClock(secs);
+      }
+
+      function startTimerIfNeeded() {
+        if (!startTs && $("box").value.length > 0) {
+          startTs = Date.now();
+          timerId = setInterval(updateLiveStats, 200);
+          updatePauseButton();
+        }
+      }
+
+      function pauseNow() {
+        if (!startTs || finished || paused) return;
+        paused = true;
+        pausedAt = Date.now();
+        clearInterval(timerId);
+        timerId = null;
+        $("stage").classList.add("paused");
+        updatePauseButton();
+        updateStatus();
+        updateLiveStats();
+      }
+
+      function resumeNow() {
+        if (!paused) return;
+        startTs += Date.now() - pausedAt;
+        paused = false;
+        pausedAt = null;
+        $("stage").classList.remove("paused");
+        timerId = setInterval(updateLiveStats, 200);
+        updatePauseButton();
+        updateStatus();
+      }
+
+      function computeConsistency(series) {
+        const vals = series.map((p) => p.raw).filter((v) => v >= 0);
+        if (vals.length <= 1) return vals.length && vals[0] === 0 ? 0 : 100;
+        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+        if (mean <= 0) return 0;
+        const variance = vals.reduce((a, b) => a + (b - mean) ** 2, 0) / vals.length;
+        const sd = Math.sqrt(variance);
+        const cov = sd / mean;
+        const score = 100 * (1 - Math.tanh(cov + (cov ** 3) / 3));
+        return Math.max(0, Math.min(100, Math.round(score)));
+      }
+
+      function downsampleSeries(series, maxPts) {
+        if (series.length <= maxPts) return series;
+        const out = [];
+        const step = (series.length - 1) / (maxPts - 1);
+        for (let i = 0; i < maxPts - 1; i++) {
+          const startI = Math.round(i * step);
+          const endI = Math.max(startI + 1, Math.round((i + 1) * step));
+          const slice = series.slice(startI, endI);
+          const last = slice[slice.length - 1];
+          out.push({
+            t: last.t,
+            wpm: Math.round(slice.reduce((a, b) => a + b.wpm, 0) / slice.length),
+            raw: Math.round(slice.reduce((a, b) => a + b.raw, 0) / slice.length),
+            errors: slice.reduce((a, b) => a + (b.errors || 0), 0),
+          });
+        }
+        out.push(series[series.length - 1]);
+        return out;
+      }
+
+      function resetSession(shouldFocus = true) {
+        clearInterval(timerId);
+        timerId = null;
+        startTs = null;
+        finished = false;
+        paused = false;
+        pausedAt = null;
+        isComposing = false;
+        totalKeys = 0;
+        correctKeys = 0;
+        samples = [];
+        lastSampleSec = 0;
+        errorsInCurrentSec = 0;
+        strictMistakes = [];
+        reviewVisible = false;
+
+        const ta = $("box");
+        const oldLen = prevLen;
+        ta.disabled = false;
+        ta.value = "";
+        prevLen = 0;
+
+        $("stage").classList.remove("paused");
+        $("res-chart-area").classList.remove("hidden");
+        $("res-review-area").classList.add("hidden");
+        $("btn-review").textContent = "Review text";
+        $("res-tooltip").classList.remove("visible");
+
+        updateCharRange(0, Math.max(oldLen, 1), "");
+        $("text-display").scrollTop = 0;
+        updateOverflowFade();
+        updateProgressUI("");
+        updateLiveStats();
+        updatePauseButton();
+        updateModePills();
+
+        if (currentView === "results") switchView("practice");
+
+        if (shouldFocus && currentView === "practice") {
+          isFocused = true;
+          $("stage").classList.add("focused");
+          setTimeout(focusInput, 30);
+        }
+        updateCursor("");
+        updateStatus();
+      }
+
+      function handleValueChange(explicitKeyDelta) {
+        if (finished) return;
+        const ta = $("box");
+        let v = ta.value;
+
+        // Disallow deleting if allowBackspace is off
+        if (!options.allowBackspace && v.length < prevLen) {
+          ta.value = targetText.slice(0, prevLen);
+          pinCaretToEnd();
+          return;
+        }
+
+        if (v.length > targetText.length) {
+          v = v.slice(0, targetText.length);
+          ta.value = v;
+        }
+
+        // Strict mode: stop advancement at first mismatched character
+        if (options.strict && v.length > prevLen && typeof explicitKeyDelta !== "number") {
+          let accepted = prevLen;
+          let hadErr = false;
+          for (let i = prevLen; i < v.length; i++) {
+            totalKeys++;
+            if (v[i] === targetText[i]) {
+              correctKeys++;
+              accepted = i + 1;
+            } else {
+              errorsInCurrentSec++;
+              if (strictMistakes.length < 80) strictMistakes.push([i, targetText[i], v[i]]);
+              hadErr = true;
+              flashStrictError(i);
+              playTypewriter("error");
+              break;
+            }
+          }
+          if (hadErr) {
+            v = v.slice(0, accepted);
+            ta.value = v;
+          } else if (v.length > prevLen) {
+            const ch = v[v.length - 1];
+            playTypewriter(ch === "\n" ? "return" : ch === " " ? "space" : "key");
+          }
+          if (v.length > 0 && paused) resumeNow();
+          if (v.length > 0 || hadErr) {
+            if (!startTs) {
+              startTs = Date.now();
+              timerId = setInterval(updateLiveStats, 200);
+              updatePauseButton();
+            }
+          }
+        } else {
+          if (v.length > 0 && paused) resumeNow();
+          startTimerIfNeeded();
+
+          if (v.length > prevLen) {
+            if (typeof explicitKeyDelta === "number") {
+              totalKeys += explicitKeyDelta;
+              correctKeys += explicitKeyDelta;
+              playTypewriter("space");
+            } else {
+              let anyErr = false;
+              for (let i = prevLen; i < v.length; i++) {
+                totalKeys++;
+                if (v[i] === targetText[i]) correctKeys++;
+                else {
+                  errorsInCurrentSec++;
+                  anyErr = true;
+                }
+              }
+              const lastCh = v[v.length - 1];
+              if (anyErr) playTypewriter("error");
+              else if (lastCh === "\n") playTypewriter("return");
+              else if (lastCh === " ") playTypewriter("space");
+              else playTypewriter("key");
+            }
+          } else if (v.length < prevLen) {
+            playTypewriter("backspace");
+          }
+        }
+
+        const fromIdx = Math.min(prevLen, v.length);
+        const toIdx = Math.max(prevLen, v.length);
+        prevLen = v.length;
+
+        updateCharRange(fromIdx, toIdx, v);
+        updateCursor(v);
+        updateProgressUI(v);
+        updateStatus();
+        updateLiveStats();
+        scrollToCursor();
+        pinCaretToEnd();
+
+        if (v.length >= targetText.length && targetText.length > 0) {
+          finishSession();
+        }
+      }
+
+      /* ===================== SVG CHARTS ===================== */
+      function smoothPath(pts) {
+        if (!pts.length) return "";
+        if (pts.length === 1) return `M ${pts[0].x} ${pts[0].y}`;
+        let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[Math.max(0, i - 1)];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[Math.min(pts.length - 1, i + 2)];
+          const c1x = p1.x + (p2.x - p0.x) / 6;
+          const c1y = p1.y + (p2.y - p0.y) / 6;
+          const c2x = p2.x - (p3.x - p1.x) / 6;
+          const c2y = p2.y - (p3.y - p1.y) / 6;
+          d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
+        }
+        return d;
+      }
+
+      function niceStep(maxVal, targetLines) {
+        const rough = Math.max(maxVal, 10) / targetLines;
+        const steps = [10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200];
+        for (const s of steps) if (s >= rough) return s;
+        return Math.ceil(rough / 50) * 50;
+      }
+
+      function svgEl(tag, attrs) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+        return el;
+      }
+
+      function renderLineChart(svg, area, tooltip, rawSeries, opts = {}) {
+        svg.innerHTML = "";
+        tooltip.classList.remove("visible");
+        if (!rawSeries || !rawSeries.length) return;
+
+        const rect = area.getBoundingClientRect();
+        const W = Math.max(280, Math.floor(rect.width || 620));
+        const H = Math.max(150, Math.floor(rect.height || 220));
+        svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+
+        const series = rawSeries.length === 1
+          ? [{ ...rawSeries[0], t: opts.indexMode ? 0 : 0 }, rawSeries[0]]
+          : downsampleSeries(rawSeries, 36);
+
+        const cAccent = cssVar("--accent") || "#e5b828";
+        const cRaw = cssVar("--chart-raw") || "#797f89";
+        const cGrid = cssVar("--chart-grid") || "#30333a";
+        const cGridV = cssVar("--chart-grid-v") || "#292c32";
+        const cAxis = cssVar("--chart-axis") || "#717782";
+        const cBad = cssVar("--bad-text") || "#ff5c6c";
+        const cDotStroke = cssVar("--chart-dot-stroke") || "#18191b";
+
+        const padL = 48;
+        const padR = opts.hideErrors ? 20 : 36;
+        const padT = 12;
+        const padB = 28;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const maxSpeed = Math.max(1, ...series.map((p) => Math.max(p.wpm, p.raw)));
+        const yStep = niceStep(maxSpeed, 3);
+        const yMax = Math.max(yStep * 3, Math.ceil(maxSpeed / yStep) * yStep);
+        const maxErr = opts.hideErrors ? 0 : Math.max(0, ...series.map((p) => p.errors || 0));
+
+        const tMin = opts.indexMode ? 0 : series[0].t;
+        const tMax = opts.indexMode ? Math.max(1, series.length - 1) : Math.max(tMin + 0.1, series[series.length - 1].t);
+
+        const xOf = (val, idx) => {
+          const xVal = opts.indexMode ? idx : val;
+          return padL + ((xVal - tMin) / (tMax - tMin)) * plotW;
+        };
+        const yOf = (val) => padT + plotH - (Math.max(0, Math.min(yMax, val)) / yMax) * plotH;
+        const yErrOf = (err) => padT + plotH - (err / Math.max(maxErr, 1)) * (plotH * 0.85);
+
+        // Horizontal grid & Y labels
+        for (let val = 0; val <= yMax; val += yStep) {
+          const y = yOf(val);
+          svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: cGrid, "stroke-width": 1 }));
+          const lbl = svgEl("text", { x: padL - 9, y: y + 4, fill: cAxis, "font-size": 11, "text-anchor": "end", "font-family": "inherit" });
+          lbl.textContent = String(val);
+          svg.appendChild(lbl);
+        }
+
+        // Right Y error ticks
+        if (!opts.hideErrors && maxErr > 0) {
+          const ticks = maxErr <= 3 ? Array.from({ length: maxErr + 1 }, (_, i) => i) : [0, Math.ceil(maxErr / 2), maxErr];
+          for (const et of ticks) {
+            const y = et === 0 ? yOf(0) : yErrOf(et);
+            const lbl = svgEl("text", { x: W - padR + 8, y: y + 4, fill: cAxis, "font-size": 10, "text-anchor": "start", "font-family": "inherit" });
+            lbl.textContent = String(et);
+            svg.appendChild(lbl);
+          }
+        }
+
+        // Vertical grid & X labels
+        const labelIdx = new Set();
+        if (series.length <= 9) {
+          for (let i = 0; i < series.length; i++) labelIdx.add(i);
+        } else {
+          const stride = Math.ceil((series.length - 1) / 6);
+          for (let i = 0; i < series.length - 1; i += stride) labelIdx.add(i);
+          labelIdx.add(series.length - 1);
+        }
+        const lastX = xOf(series[series.length - 1].t, series.length - 1);
+        for (const i of labelIdx) {
+          const pt = series[i];
+          const x = xOf(pt.t, i);
+          if (i !== series.length - 1 && lastX - x < 38) continue;
+          svg.appendChild(svgEl("line", { x1: x, y1: padT, x2: x, y2: padT + plotH, stroke: cGridV, "stroke-width": 1 }));
+          const lbl = svgEl("text", { x, y: padT + plotH + 18, fill: cAxis, "font-size": 11, "text-anchor": "middle", "font-family": "inherit" });
+          lbl.textContent = opts.indexMode ? (pt.label || String(i + 1)) : (Number.isInteger(pt.t) ? String(pt.t) : pt.t.toFixed(1));
+          svg.appendChild(lbl);
+        }
+
+        // Axis titles
+        const lt = svgEl("text", {
+          x: 12, y: padT + plotH / 2, fill: cAxis, "font-size": 11,
+          "text-anchor": "middle", transform: `rotate(-90 12 ${padT + plotH / 2})`, "font-family": "inherit",
+        });
+        lt.textContent = "WPM";
+        svg.appendChild(lt);
+
+        if (!opts.hideErrors) {
+          const rt = svgEl("text", {
+            x: W - 9, y: padT + plotH / 2, fill: cAxis, "font-size": 11,
+            "text-anchor": "middle", transform: `rotate(90 ${W - 9} ${padT + plotH / 2})`, "font-family": "inherit",
+          });
+          rt.textContent = "Errors";
+          svg.appendChild(rt);
+        }
+
+        const rawPts = series.map((p, i) => ({ x: xOf(p.t, i), y: yOf(p.raw), data: p }));
+        const wpmPts = series.map((p, i) => ({ x: xOf(p.t, i), y: yOf(p.wpm), data: p }));
+
+        // Gradient under WPM line
+        const gradId = `wpmGrad_${svg.id}`;
+        const defs = svgEl("defs");
+        const grad = svgEl("linearGradient", { id: gradId, x1: "0", y1: "0", x2: "0", y2: "1" });
+        grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": cAccent, "stop-opacity": "0.14" }));
+        grad.appendChild(svgEl("stop", { offset: "100%", "stop-color": cAccent, "stop-opacity": "0" }));
+        defs.appendChild(grad);
+        svg.appendChild(defs);
+
+        const wpmD = smoothPath(wpmPts);
+        const areaD = `${wpmD} L ${wpmPts[wpmPts.length - 1].x.toFixed(2)} ${(padT + plotH).toFixed(2)} L ${wpmPts[0].x.toFixed(2)} ${(padT + plotH).toFixed(2)} Z`;
+        svg.appendChild(svgEl("path", { d: areaD, fill: `url(#${gradId})` }));
+
+        // Curves
+        svg.appendChild(svgEl("path", {
+          d: smoothPath(rawPts), fill: "none", stroke: cRaw,
+          "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round",
+        }));
+        svg.appendChild(svgEl("path", {
+          d: wpmD, fill: "none", stroke: cAccent,
+          "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round",
+        }));
+
+        if (series.length <= 24) {
+          for (const p of rawPts) svg.appendChild(svgEl("circle", { cx: p.x, cy: p.y, r: 2.8, fill: cRaw }));
+          for (const p of wpmPts) svg.appendChild(svgEl("circle", { cx: p.x, cy: p.y, r: 3.1, fill: cAccent }));
+        }
+
+        if (!opts.hideErrors) {
+          for (let i = 0; i < series.length; i++) {
+            const p = series[i];
+            if ((p.errors || 0) > 0) {
+              const ex = xOf(p.t, i);
+              const ey = yErrOf(p.errors);
+              const r = 3.8;
+              svg.appendChild(svgEl("line", { x1: ex - r, y1: ey - r, x2: ex + r, y2: ey + r, stroke: cBad, "stroke-width": 1.8, "stroke-linecap": "round" }));
+              svg.appendChild(svgEl("line", { x1: ex + r, y1: ey - r, x2: ex - r, y2: ey + r, stroke: cBad, "stroke-width": 1.8, "stroke-linecap": "round" }));
+            }
+          }
+        }
+
+        // Hover crosshair
+        const hoverLine = svgEl("line", {
+          x1: 0, y1: padT, x2: 0, y2: padT + plotH,
+          stroke: cAccent, "stroke-opacity": "0.35", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden",
+        });
+        const dotRaw = svgEl("circle", { cx: 0, cy: 0, r: 4, fill: cRaw, stroke: cDotStroke, "stroke-width": 1.5, visibility: "hidden" });
+        const dotWpm = svgEl("circle", { cx: 0, cy: 0, r: 5, fill: cAccent, stroke: cDotStroke, "stroke-width": 1.5, visibility: "hidden" });
+        svg.appendChild(hoverLine);
+        svg.appendChild(dotRaw);
+        svg.appendChild(dotWpm);
+
+        const hit = svgEl("rect", { x: padL, y: padT, width: plotW, height: plotH, fill: "transparent" });
+        hit.addEventListener("mousemove", (e) => {
+          const sr = svg.getBoundingClientRect();
+          const mx = ((e.clientX - sr.left) / sr.width) * W;
+          let best = 0, bestDist = Infinity;
+          for (let i = 0; i < wpmPts.length; i++) {
+            const dist = Math.abs(wpmPts[i].x - mx);
+            if (dist < bestDist) { bestDist = dist; best = i; }
+          }
+          const wp = wpmPts[best];
+          const rp = rawPts[best];
+          const d = wp.data;
+          hoverLine.setAttribute("x1", wp.x);
+          hoverLine.setAttribute("x2", wp.x);
+          hoverLine.setAttribute("visibility", "visible");
+          dotWpm.setAttribute("cx", wp.x);
+          dotWpm.setAttribute("cy", wp.y);
+          dotWpm.setAttribute("visibility", "visible");
+          dotRaw.setAttribute("cx", rp.x);
+          dotRaw.setAttribute("cy", rp.y);
+          dotRaw.setAttribute("visibility", "visible");
+
+          tooltip.textContent = "";
+          const addRow = (cls, txt) => {
+            const div = document.createElement("div");
+            div.className = cls;
+            div.textContent = txt;
+            tooltip.appendChild(div);
+          };
+          if (opts.indexMode) {
+            addRow("tt-t", d.fullLabel || d.label || `#${best + 1}`);
+            addRow("tt-wpm", `wpm: ${d.wpm}`);
+            addRow("tt-raw", `raw: ${d.raw} · acc: ${d.acc ?? "–"}%`);
+          } else {
+            const tStr = Number.isInteger(d.t) ? `${d.t}s` : `${d.t.toFixed(2)}s`;
+            addRow("tt-t", `sec ${tStr}`);
+            addRow("tt-wpm", `wpm: ${d.wpm}`);
+            addRow("tt-raw", `raw: ${d.raw}`);
+            addRow("tt-err", `errors: ${d.errors || 0}`);
+          }
+          tooltip.classList.add("visible");
+
+          const pxLeft = (wp.x / W) * sr.width;
+          const tipW = tooltip.offsetWidth || 120;
+          const tipX = pxLeft + tipW + 20 > sr.width ? Math.max(4, pxLeft - tipW - 12) : pxLeft + 14;
+          const tipY = Math.max(4, Math.min(sr.height - 86, (wp.y / H) * sr.height - 24));
+          tooltip.style.left = `${tipX}px`;
+          tooltip.style.top = `${tipY}px`;
+        });
+        hit.addEventListener("mouseleave", () => {
+          hoverLine.setAttribute("visibility", "hidden");
+          dotWpm.setAttribute("visibility", "hidden");
+          dotRaw.setAttribute("visibility", "hidden");
+          tooltip.classList.remove("visible");
+        });
+        svg.appendChild(hit);
+      }
+
+      /* ===================== FINISH & RESULTS ===================== */
+      function renderReviewText(target, typed) {
+        const area = $("res-review-area");
+        area.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < target.length; i++) {
+          const c = target[i];
+          const ok = i < typed.length && typed[i] === c;
+          if (c === "\n") {
+            const sp = document.createElement("span");
+            sp.className = ok ? "rv-nl" : "rv-nl rv-bad";
+            sp.textContent = "↵";
+            frag.appendChild(sp);
+            frag.appendChild(document.createTextNode("\n"));
+          } else {
+            const sp = document.createElement("span");
+            if (!ok) sp.className = "rv-bad";
+            sp.textContent = c === " " && !ok ? "·" : c;
+            frag.appendChild(sp);
+          }
+        }
+        area.appendChild(frag);
+      }
+
+      function finishSession() {
+        if (finished) return;
+        const secs = Math.max(getActiveSecs(), 0.2);
+        const v = $("box").value;
+        if (v[v.length - 1] !== "\n") playTypewriter("complete");
+        recordSamplesIfDue(v, secs);
+        const st = computeSpeeds(v, secs);
+
+        const endT = Number(secs.toFixed(2));
+        if (!samples.length || endT - samples[samples.length - 1].t > 0.05) {
+          samples.push({ t: endT, wpm: st.wpm, raw: st.raw, errors: errorsInCurrentSec });
+        } else {
+          const last = samples[samples.length - 1];
+          last.errors += errorsInCurrentSec;
+          last.wpm = st.wpm;
+          last.raw = st.raw;
+          last.t = endT;
+        }
+        errorsInCurrentSec = 0;
+
+        const chartSeries = samples.length === 1
+          ? [{ t: 0, wpm: samples[0].wpm, raw: samples[0].raw, errors: 0 }, samples[0]]
+          : samples.slice();
+        const consistency = computeConsistency(chartSeries);
+
+        // Collect compact mistakes list for history inspection
+        let mistakes = [];
+        if (options.strict) {
+          mistakes = strictMistakes.slice(0, 80);
+        } else {
+          for (let i = 0; i < targetText.length && mistakes.length < 80; i++) {
+            if (v[i] !== targetText[i]) mistakes.push([i, targetText[i], v[i] ?? ""]);
+          }
+        }
+
+        // Check Personal Best among valid prior tests for this user
+        const isShort = secs < 5;
+        const priorValid = results.filter(
+          (r) => !r.short && (r.duration || 0) >= 5 && (r.name || "").toLowerCase() === (userName || "").toLowerCase()
+        );
+        const prevBest = priorValid.length ? Math.max(...priorValid.map((r) => r.wpm)) : -1;
+        const isPB = !isShort && priorValid.length > 0 && st.wpm > prevBest;
+
+        const record = {
+          id: makeId("tt"),
+          timestamp: new Date().toISOString(),
+          name: userName || "Guest",
+          title: targetTitle,
+          wpm: st.wpm,
+          raw: st.raw,
+          acc: st.acc,
+          consistency,
+          duration: Number(secs.toFixed(2)),
+          chars: { correct: st.correct, incorrect: st.incorrect, total: targetText.length },
+          words: WORDS.length,
+          mode: { strict: options.strict, allowBackspace: options.allowBackspace },
+          short: isShort,
+          samples: packSamples(chartSeries),
+          preview: targetText.slice(0, 280),
+          mistakes,
+        };
+
+        finished = true;
+        paused = false;
+        pausedAt = null;
+        isFocused = false;
+        reviewVisible = false;
+        $("stage").classList.remove("focused", "paused");
+        clearInterval(timerId);
+        timerId = null;
+        $("box").disabled = true;
+
+        // Save locally immediately
+        results.unshift(record);
+        saveResultsLocal();
+        saveLocalText(record.id, targetText);
+        refreshCountsAndViews();
+
+        lastResultRecord = record;
+        lastResultFullTyped = v;
+        lastResultFullTarget = targetText;
+
+        updateLiveStats();
+        updateProgressUI(v);
+        updateCursor(v);
+        updatePauseButton();
+
+        // Populate Results card
+        $("res-title").textContent = record.title;
+        $("res-sub").textContent = `${record.name} · ${fmtDateTime(record.timestamp)}`;
+        $("res-pb-badge").classList.toggle("hidden", !isPB);
+        $("res-wpm").textContent = String(record.wpm);
+        $("res-acc").textContent = record.acc + "%";
+        $("res-raw").textContent = String(record.raw);
+        $("res-chars").textContent = `${st.correct}/${st.incorrect}/0/0`;
+        $("res-consistency").textContent = consistency + "%";
+        $("res-time").textContent = fmtDuration(secs);
+        $("res-session").textContent = fmtHMS(secs) + " session";
+
+        const modeTags = ["custom"];
+        if (options.strict) modeTags.push("strict");
+        if (!options.allowBackspace) modeTags.push("no-bs");
+        $("res-type").textContent = modeTags.join(" · ");
+
+        const otherEl = $("res-other");
+        if (isShort) {
+          otherEl.innerHTML = "invalid<br>too short";
+        } else if (st.incorrect > 0) {
+          otherEl.textContent = st.incorrect === 1 ? "1 unfixed" : `${st.incorrect} unfixed`;
+        } else {
+          otherEl.textContent = "clean";
+        }
+
+        $("res-chart-area").classList.remove("hidden");
+        $("res-review-area").classList.add("hidden");
+        $("btn-review").textContent = "Review text";
+        renderReviewText(targetText, v);
+
+        switchView("results");
+        updateSyncUI();
+        requestAnimationFrame(() => renderLineChart($("res-chart"), $("res-chart-area"), $("res-tooltip"), chartSeries));
+
+        // Auto-save to GitHub when connected
+        if (ghConfig.enabled) {
+          syncWithGitHub({
+            mode: "push",
+            commitMessage: `TypeTrainer: ${record.wpm} WPM, ${record.acc}% acc (${record.name})`,
+          });
+        }
+      }
+
+      /* ===================== HISTORY & ANALYTICS ===================== */
+      function getFilteredResults() {
+        const q = $("hist-search").value.trim().toLowerCase();
+        const userFilter = $("hist-user-filter").value;
+        const sortBy = $("hist-sort").value;
+        const hideShort = $("hist-hide-short").checked;
+
+        let list = results.filter((r) => {
+          if (hideShort && (r.short || (r.duration || 0) < 5)) return false;
+          if (userFilter === "mine" && userName && (r.name || "").toLowerCase() !== userName.toLowerCase()) {
+            return false;
+          }
+          if (q) {
+            const hay = `${r.title || ""} ${r.name || ""} ${r.preview || ""}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        list = list.slice();
+        if (sortBy === "oldest") list.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+        else if (sortBy === "wpm") list.sort((a, b) => b.wpm - a.wpm || b.acc - a.acc);
+        else if (sortBy === "acc") list.sort((a, b) => b.acc - a.acc || b.wpm - a.wpm);
+        else list.sort(byNewest);
+
+        return list;
+      }
+
+      function renderHistoryChart() {
+        const card = $("hist-chart-card");
+        const filtered = getFilteredResults()
+          .filter((r) => !r.short && (r.duration || 0) >= 5)
+          .sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+
+        if (filtered.length < 2) {
+          card.classList.add("hidden");
+          return;
+        }
+        card.classList.remove("hidden");
+
+        const series = filtered.slice(-40).map((r, i) => ({
+          t: i,
+          wpm: r.wpm,
+          raw: r.raw ?? r.wpm,
+          acc: r.acc,
+          label: `#${i + 1}`,
+          fullLabel: `${fmtDateShort(r.timestamp)} · ${r.title || "Passage"}`,
+        }));
+        renderLineChart($("hist-chart"), $("hist-chart-area"), $("hist-tooltip"), series, {
+          indexMode: true,
+          hideErrors: true,
+        });
+      }
+
+      function renderHistoryView() {
+        const allNames = getKnownNames();
+        const showUserCol = $("hist-user-filter").value === "all" && allNames.length > 1;
+        $("th-user").classList.toggle("hidden", !showUserCol);
+
+        const filtered = getFilteredResults();
+        const valid = filtered.filter((r) => !r.short && (r.duration || 0) >= 5);
+
+        $("kpi-tests").textContent = String(filtered.length);
+        $("kpi-tests-sub").textContent = `${valid.length} valid (≥5s)`;
+
+        if (valid.length) {
+          const bestRec = valid.reduce((a, b) => (b.wpm > a.wpm ? b : a));
+          $("kpi-best").textContent = String(bestRec.wpm);
+          $("kpi-best-sub").textContent = bestRec.title || fmtDateShort(bestRec.timestamp);
+
+          const avgWpm = Math.round(valid.reduce((a, r) => a + r.wpm, 0) / valid.length);
+          const recent10 = valid.slice().sort(byNewest).slice(0, 10);
+          const avg10 = Math.round(recent10.reduce((a, r) => a + r.wpm, 0) / recent10.length);
+          $("kpi-avg-wpm").textContent = String(avgWpm);
+          $("kpi-avg-sub").textContent = `last ${recent10.length}: ${avg10} wpm`;
+
+          const avgAcc = Math.round(valid.reduce((a, r) => a + (r.acc ?? 100), 0) / valid.length);
+          $("kpi-avg-acc").textContent = avgAcc + "%";
+        } else {
+          $("kpi-best").textContent = "–";
+          $("kpi-best-sub").textContent = "valid tests (≥5s)";
+          $("kpi-avg-wpm").textContent = "–";
+          $("kpi-avg-sub").textContent = "last 10: –";
+          $("kpi-avg-acc").textContent = "–";
+        }
+
+        const totalSec = filtered.reduce((a, r) => a + (r.duration || 0), 0);
+        const totalWords = filtered.reduce((a, r) => a + (r.words || 0), 0);
+        $("kpi-time").textContent = fmtDuration(totalSec);
+        $("kpi-time-sub").textContent = `${totalWords.toLocaleString()} words typed`;
+
+        const tbody = $("hist-tbody");
+        tbody.innerHTML = "";
+        if (!filtered.length) {
+          $("hist-empty").classList.remove("hidden");
+          $("hist-table-wrap").classList.add("hidden");
+        } else {
+          $("hist-empty").classList.add("hidden");
+          $("hist-table-wrap").classList.remove("hidden");
+
+          const frag = document.createDocumentFragment();
+          for (const r of filtered) {
+            const tr = document.createElement("tr");
+
+            const tdDate = document.createElement("td");
+            tdDate.textContent = fmtDateShort(r.timestamp);
+            const tSub = document.createElement("span");
+            tSub.className = "cell-sub";
+            tSub.textContent = new Date(r.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            tdDate.appendChild(tSub);
+            tr.appendChild(tdDate);
+
+            if (showUserCol) {
+              const tdUser = document.createElement("td");
+              tdUser.textContent = r.name || "Guest";
+              tr.appendChild(tdUser);
+            }
+
+            const tdTitle = document.createElement("td");
+            const tDiv = document.createElement("div");
+            tDiv.className = "cell-passage";
+            tDiv.textContent = r.title || "Passage";
+            tDiv.title = r.title || "";
+            tdTitle.appendChild(tDiv);
+            if (r.short || (r.duration || 0) < 5) {
+              const b = document.createElement("span");
+              b.className = "cell-sub";
+              b.textContent = "short (<5s)";
+              tdTitle.appendChild(b);
+            } else if (r.chars?.incorrect) {
+              const b = document.createElement("span");
+              b.className = "cell-sub";
+              b.textContent = `${r.chars.incorrect} unfixed`;
+              tdTitle.appendChild(b);
+            }
+            tr.appendChild(tdTitle);
+
+            const tdWpm = document.createElement("td");
+            tdWpm.className = "cell-wpm";
+            tdWpm.textContent = String(r.wpm);
+            tr.appendChild(tdWpm);
+
+            const tdRaw = document.createElement("td");
+            tdRaw.textContent = String(r.raw ?? r.wpm);
+            tr.appendChild(tdRaw);
+
+            const tdAcc = document.createElement("td");
+            tdAcc.textContent = `${r.acc ?? 100}%`;
+            tr.appendChild(tdAcc);
+
+            const tdCons = document.createElement("td");
+            tdCons.textContent = `${r.consistency ?? "–"}${r.consistency !== undefined ? "%" : ""}`;
+            tr.appendChild(tdCons);
+
+            const tdTime = document.createElement("td");
+            tdTime.textContent = fmtDuration(r.duration || 0);
+            tr.appendChild(tdTime);
+
+            const tdSync = document.createElement("td");
+            const badge = document.createElement("span");
+            const isSynced = syncedIds.has(r.id);
+            badge.className = "sync-badge " + (isSynced ? "ok" : "local");
+            badge.textContent = isSynced ? "✓" : "•";
+            badge.title = isSynced ? "Saved to GitHub" : "Saved locally only";
+            tdSync.appendChild(badge);
+            tr.appendChild(tdSync);
+
+            const tdAct = document.createElement("td");
+            const actWrap = document.createElement("div");
+            actWrap.className = "cell-actions";
+            const viewBtn = document.createElement("button");
+            viewBtn.type = "button";
+            viewBtn.className = "mini-btn";
+            viewBtn.textContent = "View";
+            viewBtn.addEventListener("click", () => openSessionModal(r.id));
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "mini-btn del";
+            delBtn.textContent = "×";
+            delBtn.title = "Delete score";
+            delBtn.addEventListener("click", () => deleteResultWithConfirm(r.id));
+            actWrap.appendChild(viewBtn);
+            actWrap.appendChild(delBtn);
+            tdAct.appendChild(actWrap);
+            tr.appendChild(tdAct);
+
+            frag.appendChild(tr);
+          }
+          tbody.appendChild(frag);
+        }
+
+        requestAnimationFrame(renderHistoryChart);
+      }
+
+      /* ===================== MODALS: SESSION, SYNC, CONFIRM ===================== */
+      function openSessionModal(id) {
+        const rec = results.find((r) => r.id === id);
+        if (!rec) return;
+        activeSessionModalId = id;
+
+        $("sess-modal-title").textContent = rec.title || "Typing Session";
+        $("sess-modal-sub").textContent = `${rec.name || "Guest"} · ${fmtDateTime(rec.timestamp)} · ${syncedIds.has(rec.id) ? "Synced to GitHub" : "Saved locally"}`;
+        $("sess-wpm").textContent = String(rec.wpm);
+        $("sess-acc").textContent = `${rec.acc ?? 100}%`;
+        $("sess-raw").textContent = String(rec.raw ?? rec.wpm);
+        $("sess-consistency").textContent = rec.consistency !== undefined ? `${rec.consistency}%` : "–";
+        $("sess-time").textContent = fmtDuration(rec.duration || 0);
+        const c = rec.chars || { correct: 0, incorrect: 0 };
+        $("sess-chars").textContent = `${c.correct || 0}/${c.incorrect || 0}/0/0`;
+
+        const mTags = ["custom"];
+        if (rec.mode?.strict) mTags.push("strict");
+        if (rec.mode?.allowBackspace === false) mTags.push("no-bs");
+        $("sess-type").textContent = mTags.join(" · ");
+        $("sess-other").textContent =
+          rec.short || (rec.duration || 0) < 5
+            ? "invalid · too short"
+            : c.incorrect
+            ? `${c.incorrect} unfixed`
+            : "clean";
+
+        const previewText = localTexts[rec.id] || rec.preview || "";
+        const previewEl = $("sess-preview-text");
+        previewEl.textContent = previewText
+          ? previewText.slice(0, 600) + (previewText.length > 600 ? "…" : "")
+          : "(No preview text stored for this session.)";
+
+        const mList = $("sess-mistakes");
+        mList.innerHTML = "";
+        if (Array.isArray(rec.mistakes) && rec.mistakes.length) {
+          const shown = rec.mistakes.slice(0, 24);
+          for (const [, exp, got] of shown) {
+            const chip = document.createElement("span");
+            chip.className = "mistake-chip";
+            const fmtC = (ch) => (ch === " " ? "␣" : ch === "\n" ? "↵" : ch === "" ? "∅" : ch);
+            chip.appendChild(document.createTextNode("expected "));
+            const s1 = document.createElement("strong");
+            s1.textContent = fmtC(String(exp ?? ""));
+            chip.appendChild(s1);
+            chip.appendChild(document.createTextNode(` → typed ${fmtC(String(got ?? ""))}`));
+            mList.appendChild(chip);
+          }
+          if (rec.mistakes.length > shown.length) {
+            const more = document.createElement("span");
+            more.className = "tiny-pill";
+            more.textContent = `+${rec.mistakes.length - shown.length} more`;
+            mList.appendChild(more);
+          }
+        }
+
+        const retryText = localTexts[rec.id] || rec.preview || "";
+        $("btn-sess-retry").disabled = retryText.length < 5;
+
+        $("modal-session").classList.remove("hidden");
+        requestAnimationFrame(() =>
+          renderLineChart(
+            $("sess-chart"),
+            $("sess-chart-area"),
+            $("sess-tooltip"),
+            unpackSamples(rec.samples)
+          )
+        );
+      }
+
+      function closeSessionModal() {
+        activeSessionModalId = null;
+        $("modal-session").classList.add("hidden");
+      }
+
+      function askConfirm(title, msg, okLabel = "Confirm") {
+        return new Promise((resolve) => {
+          confirmResolver = resolve;
+          $("confirm-title").textContent = title;
+          $("confirm-msg").textContent = msg;
+          $("btn-confirm-ok").textContent = okLabel;
+          $("modal-confirm").classList.remove("hidden");
+          $("btn-confirm-cancel").focus();
+        });
+      }
+
+      function resolveConfirm(val) {
+        $("modal-confirm").classList.add("hidden");
+        if (confirmResolver) {
+          const fn = confirmResolver;
+          confirmResolver = null;
+          fn(val);
+        }
+      }
+
+      async function deleteResultWithConfirm(id) {
+        const ok = await askConfirm(
+          "Delete score?",
+          ghConfig.enabled
+            ? "This removes the session from local storage and from GitHub on the next sync."
+            : "This permanently removes the session from this browser.",
+          "Delete"
+        );
+        if (!ok) return;
+
+        results = results.filter((r) => r.id !== id);
+        deletedIds.push(id);
+        syncedIds.delete(id);
+        delete localTexts[id];
+        lsSetJson(KEYS.localTexts, localTexts);
+        saveResultsLocal();
+        closeSessionModal();
+        refreshCountsAndViews();
+        showToast("Score deleted.", "ok");
+
+        if (ghConfig.enabled) {
+          syncWithGitHub({ mode: "push", commitMessage: "TypeTrainer: delete score" });
+        }
+      }
+
+      function openSyncModal() {
+        $("sync-owner").value = ghConfig.owner || DEFAULT_GITHUB.owner;
+        $("sync-repo").value = ghConfig.repo || DEFAULT_GITHUB.repo;
+        $("sync-branch").value = ghConfig.branch || DEFAULT_GITHUB.branch;
+        $("sync-path").value = ghConfig.path || DEFAULT_GITHUB.path;
+        $("sync-token").value = ghConfig.token || "";
+        $("sync-token").type = "password";
+        $("btn-toggle-token").textContent = "Show";
+        updateSyncUI();
+        $("modal-sync").classList.remove("hidden");
+      }
+
+      function closeSyncModal() {
+        $("modal-sync").classList.add("hidden");
+      }
+
+      /* ===================== EXPORT / IMPORT ===================== */
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function exportJson() {
+        const payload = JSON.stringify(buildStorePayload(), null, 2);
+        downloadFile(`typetrainer-scores-${new Date().toISOString().slice(0, 10)}.json`, payload, "application/json");
+        showToast("Exported JSON backup.", "ok");
+      }
+
+      function exportCsv() {
+        const rows = [
+          ["Date", "Name", "Title", "WPM", "Raw", "Accuracy %", "Consistency %", "Duration (s)", "Words", "Correct", "Unfixed Errors", "Short (<5s)"],
+        ];
+        for (const r of getFilteredResults()) {
+          rows.push([
+            r.timestamp || "",
+            r.name || "",
+            r.title || "",
+            r.wpm,
+            r.raw ?? r.wpm,
+            r.acc ?? 100,
+            r.consistency ?? "",
+            r.duration ?? 0,
+            r.words ?? 0,
+            r.chars?.correct ?? "",
+            r.chars?.incorrect ?? "",
+            r.short ? "yes" : "no",
+          ]);
+        }
+        const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
+        downloadFile(`typetrainer-scores-${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8");
+        showToast("Exported CSV file.", "ok");
+      }
+
+      function handleImportJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ""));
+            const before = results.length;
+            mergeRemotePayload(parsed, false);
+            const added = Math.max(0, results.length - before);
+            refreshCountsAndViews();
+            showToast(`Imported successfully (${added} new score${added === 1 ? "" : "s"}).`, "ok");
+            if (ghConfig.enabled && added > 0) {
+              syncWithGitHub({ mode: "push", commitMessage: `TypeTrainer: import ${added} scores` });
+            }
+          } catch {
+            showToast("Could not read JSON file — check the format.", "err");
+          }
+          $("import-file").value = "";
+        };
+        reader.readAsText(file);
+      }
+
+      /* ===================== EVENT BINDINGS ===================== */
+      function bindEvents() {
+        // Header navigation
+        $("btn-brand").addEventListener("click", () => switchView("pad"));
+        document.querySelectorAll(".nav-tab").forEach((tab) => {
+          tab.addEventListener("click", () => switchView(tab.dataset.nav));
+        });
+        $("btn-theme").addEventListener("click", () => applyTheme(theme === "dark" ? "light" : "dark", true));
+        $("btn-profile").addEventListener("click", () => openWelcomeModal(false));
+        $("btn-sync-open").addEventListener("click", openSyncModal);
+        $("footer-sync-link").addEventListener("click", openSyncModal);
+
+        // Welcome / Profile modal
+        $("btn-welcome-close").addEventListener("click", () => closeWelcomeModal(false));
+        $("btn-welcome-sync").addEventListener("click", () => {
+          if (userName) closeWelcomeModal(true);
+          openSyncModal();
+        });
+        $("btn-reset-local").addEventListener("click", async () => {
+          const ok = await askConfirm(
+            "Reset local browser data?",
+            "This clears your saved name, local scores, drafts, saved passages, and GitHub token from this browser only. Data already committed to GitHub is not deleted.",
+            "Clear everything"
+          );
+          if (!ok) return;
+          try {
+            Object.values(KEYS).forEach((k) => localStorage.removeItem(k));
+          } catch {}
+          location.reload();
+        });
+        $("form-welcome").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const name = $("input-user-name").value.trim();
+          if (!name) {
+            $("input-user-name").focus();
+            return;
+          }
+          userName = name.slice(0, 40);
+          lsSet(KEYS.user, userName);
+          updateProfileHeader();
+          closeWelcomeModal(true);
+          if (currentView === "history") renderHistoryView();
+          showToast(`Welcome, ${userName}!`, "ok");
+        });
+
+        // Sync modal
+        $("btn-sync-close").addEventListener("click", closeSyncModal);
+        $("btn-toggle-token").addEventListener("click", () => {
+          const inp = $("sync-token");
+          const show = inp.type === "password";
+          inp.type = show ? "text" : "password";
+          $("btn-toggle-token").textContent = show ? "Hide" : "Show";
+        });
+        $("btn-sync-pull-public").addEventListener("click", async () => {
+          ghConfig.owner = $("sync-owner").value.trim() || DEFAULT_GITHUB.owner;
+          ghConfig.repo = $("sync-repo").value.trim() || DEFAULT_GITHUB.repo;
+          ghConfig.branch = $("sync-branch").value.trim() || DEFAULT_GITHUB.branch;
+          ghConfig.path = $("sync-path").value.trim().replace(/^\/+/, "") || DEFAULT_GITHUB.path;
+          saveGhConfig();
+          await tryLoadPublicScores(true);
+        });
+        $("btn-sync-disconnect").addEventListener("click", async () => {
+          const ok = await askConfirm(
+            "Disconnect GitHub Sync?",
+            "Your token will be removed from this browser. Your saved scores stay safely in both this browser and GitHub.",
+            "Disconnect"
+          );
+          if (!ok) return;
+          ghConfig.token = "";
+          ghConfig.enabled = false;
+          ghConfig.lastError = null;
+          saveGhConfig();
+          syncState = "local";
+          $("sync-token").value = "";
+          updateSyncUI();
+          showToast("GitHub Sync disconnected.", "ok");
+        });
+        $("form-sync").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const owner = $("sync-owner").value.trim();
+          const repo = $("sync-repo").value.trim();
+          const branch = $("sync-branch").value.trim() || "main";
+          const path = $("sync-path").value.trim().replace(/^\/+/, "") || "data/scores.json";
+          const token = $("sync-token").value.trim();
+          if (!owner || !repo || !token) {
+            showToast("Enter owner, repo, and a personal access token.", "err");
+            return;
+          }
+          const targetChanged =
+            owner !== ghConfig.owner ||
+            repo !== ghConfig.repo ||
+            branch !== ghConfig.branch ||
+            path !== ghConfig.path;
+          if (targetChanged) {
+            syncedIds = new Set();
+            saveResultsLocal();
+          }
+          ghConfig = { ...ghConfig, owner, repo, branch, path, token, enabled: true, lastError: null };
+          saveGhConfig();
+          const ok = await syncWithGitHub({ mode: "push", notify: true });
+          if (ok) closeSyncModal();
+        });
+
+        // Session modal
+        $("btn-sess-close").addEventListener("click", closeSessionModal);
+        $("btn-sess-done").addEventListener("click", closeSessionModal);
+        $("btn-sess-delete").addEventListener("click", () => {
+          if (activeSessionModalId) deleteResultWithConfirm(activeSessionModalId);
+        });
+        $("btn-sess-retry").addEventListener("click", () => {
+          const rec = results.find((r) => r.id === activeSessionModalId);
+          if (!rec) return;
+          const txt = localTexts[rec.id] || rec.preview || "";
+          if (txt.length < 5) return;
+          closeSessionModal();
+          loadTargetAndStart(txt, rec.title || deriveTitle(txt), true);
+        });
+
+        // Confirm modal
+        $("btn-confirm-cancel").addEventListener("click", () => resolveConfirm(false));
+        $("btn-confirm-ok").addEventListener("click", () => resolveConfirm(true));
+
+        // Backdrop click closes dismissible modals
+        ["modal-sync", "modal-session", "modal-confirm"].forEach((id) => {
+          $(id).addEventListener("click", (e) => {
+            if (e.target.id === id) {
+              if (id === "modal-confirm") resolveConfirm(false);
+              else if (id === "modal-session") closeSessionModal();
+              else closeSyncModal();
+            }
+          });
+        });
+        $("modal-welcome").addEventListener("click", (e) => {
+          if (e.target.id === "modal-welcome" && userName) closeWelcomeModal(false);
+        });
+
+        // Pad view
+        $("pad-textarea").addEventListener("input", () => {
+          $("pad-error").classList.add("hidden");
+          savePadDraft();
+          updatePadMeta();
+        });
+        $("pad-title").addEventListener("input", savePadDraft);
+        $("pad-textarea").addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+            e.preventDefault();
+            startFromPad();
+          }
+        });
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const p = PRESETS[btn.dataset.preset];
+            if (!p) return;
+            $("pad-title").value = p.title;
+            $("pad-textarea").value = p.text;
+            $("pad-error").classList.add("hidden");
+            savePadDraft();
+            updatePadMeta();
+            showToast(`Loaded "${p.title}"`, "info", 1800);
+          });
+        });
+        $("btn-save-passage").addEventListener("click", () => {
+          const cleaned = cleanText($("pad-textarea").value);
+          if (cleaned.trim().length < 5) {
+            showToast("Paste at least 5 characters before saving.", "err");
+            return;
+          }
+          let title = $("pad-title").value.trim();
+          const matchedPreset = Object.values(PRESETS).find((p) => p.title === title);
+          if (matchedPreset && cleanText(matchedPreset.text) !== cleaned) {
+            title = deriveTitle(cleaned);
+            $("pad-title").value = title;
+            savePadDraft();
+          }
+          if (!title) title = deriveTitle(cleaned);
+          const existing = passages.find((p) => p.text === cleaned);
+          if (existing) {
+            existing.title = title;
+            existing.updatedAt = new Date().toISOString();
+            showToast("Updated saved passage.", "ok");
+          } else {
+            passages.unshift({ id: makeId("p"), title, text: cleaned, updatedAt: new Date().toISOString() });
+            showToast(`Saved "${title}"`, "ok");
+          }
+          savePassagesLocal();
+          renderSavedPassages();
+          if (ghConfig.enabled) syncWithGitHub({ mode: "push", commitMessage: `TypeTrainer: save passage "${title}"` });
+        });
+        $("btn-clear").addEventListener("click", () => {
+          $("pad-title").value = "";
+          $("pad-textarea").value = "";
+          $("pad-error").classList.add("hidden");
+          savePadDraft();
+          updatePadMeta();
+          $("pad-textarea").focus();
+        });
+        $("btn-start").addEventListener("click", startFromPad);
+
+        // Options
+        $("opt-strict").addEventListener("change", (e) => {
+          options.strict = e.target.checked;
+          saveOptions();
+          updateModePills();
+        });
+        $("opt-backspace").addEventListener("change", (e) => {
+          options.allowBackspace = e.target.checked;
+          saveOptions();
+          updateModePills();
+        });
+        $("opt-sound").addEventListener("change", (e) => {
+          options.sound = e.target.checked;
+          saveOptions();
+          if (options.sound) playTypewriter("key");
+        });
+        $("btn-sound-toggle").addEventListener("mousedown", (e) => e.preventDefault());
+        $("btn-sound-toggle").addEventListener("click", () => {
+          options.sound = !options.sound;
+          saveOptions();
+          if (options.sound) playTypewriter("key");
+        });
+
+        // Practice toolbar
+        $("btn-back-pad").addEventListener("click", () => switchView("pad"));
+        [$("btn-dec"), $("btn-inc"), $("btn-pause"), $("btn-reset")].forEach((b) =>
+          b.addEventListener("mousedown", (e) => e.preventDefault())
+        );
+        $("btn-dec").addEventListener("click", () => applyFontSize(fontSize - FONT_STEP, true));
+        $("btn-inc").addEventListener("click", () => applyFontSize(fontSize + FONT_STEP, true));
+        $("btn-pause").addEventListener("click", () => {
+          if (!startTs || finished) return;
+          if (paused) { resumeNow(); focusInput(); }
+          else pauseNow();
+        });
+        $("btn-reset").addEventListener("click", () => resetSession(true));
+
+        // Results buttons
+        $("btn-again").addEventListener("click", () => resetSession(true));
+        $("btn-res-pad").addEventListener("click", () => switchView("pad"));
+        $("btn-res-history").addEventListener("click", () => switchView("history"));
+        $("btn-review").addEventListener("click", () => {
+          if (!finished || !lastResultRecord) return;
+          reviewVisible = !reviewVisible;
+          if (reviewVisible) {
+            $("res-chart-area").classList.add("hidden");
+            $("res-review-area").classList.remove("hidden");
+            $("btn-review").textContent = "Show graph";
+          } else {
+            $("res-review-area").classList.add("hidden");
+            $("res-chart-area").classList.remove("hidden");
+            $("btn-review").textContent = "Review text";
+            renderLineChart(
+              $("res-chart"),
+              $("res-chart-area"),
+              $("res-tooltip"),
+              unpackSamples(lastResultRecord.samples)
+            );
+          }
+        });
+
+        // Typing stage & hidden textarea
+        const ta = $("box");
+        $("stage").addEventListener("click", () => {
+          if (finished) return;
+          if (paused) resumeNow();
+          focusInput();
+        });
+        ta.addEventListener("focus", () => {
+          if (finished) return;
+          isFocused = true;
+          $("stage").classList.add("focused");
+          pinCaretToEnd();
+          updateCursor(ta.value);
+          updateStatus();
+        });
+        ta.addEventListener("blur", () => {
+          isFocused = false;
+          $("stage").classList.remove("focused");
+          $("pill-caps").classList.add("hidden");
+          updateCursor(ta.value);
+          updateStatus();
+        });
+        ta.addEventListener("keydown", (e) => {
+          if (e.getModifierState) {
+            $("pill-caps").classList.toggle("hidden", !e.getModifierState("CapsLock"));
+          }
+          if (!options.allowBackspace && (e.key === "Backspace" || e.key === "Delete")) {
+            e.preventDefault();
+            return;
+          }
+          if (e.key === "Tab") {
+            e.preventDefault();
+            if (finished || isComposing) return;
+            const pos = ta.value.length;
+            if (targetText.slice(pos, pos + 4) === "    ") {
+              const lineStart = targetText.lastIndexOf("\n", pos - 1) + 1;
+              if (/^ *$/.test(targetText.slice(lineStart, pos))) {
+                ta.value += "    ";
+                handleValueChange(1);
+              }
+            }
+            return;
+          }
+          const navKeys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
+          if (navKeys.includes(e.key)) {
+            e.preventDefault();
+            return;
+          }
+          if ((e.metaKey || e.ctrlKey) && ["z", "y", "a"].includes(e.key.toLowerCase())) {
+            e.preventDefault();
+          }
+        });
+        ta.addEventListener("keyup", (e) => {
+          if (e.getModifierState) {
+            $("pill-caps").classList.toggle("hidden", !e.getModifierState("CapsLock"));
+          }
+        });
+        ta.addEventListener("compositionstart", () => { isComposing = true; });
+        ta.addEventListener("compositionend", () => { isComposing = false; handleValueChange(); });
+        ta.addEventListener("input", () => { if (!isComposing) handleValueChange(); });
+        ta.addEventListener("paste", (e) => e.preventDefault());
+        ta.addEventListener("drop", (e) => e.preventDefault());
+
+        // History controls
+        $("hist-search").addEventListener("input", renderHistoryView);
+        $("hist-user-filter").addEventListener("change", renderHistoryView);
+        $("hist-sort").addEventListener("change", renderHistoryView);
+        $("hist-hide-short").addEventListener("change", renderHistoryView);
+        $("btn-hist-sync").addEventListener("click", async () => {
+          if (ghConfig.enabled) await syncWithGitHub({ mode: "push", notify: true });
+          else openSyncModal();
+        });
+        $("btn-export-csv").addEventListener("click", exportCsv);
+        $("btn-export-json").addEventListener("click", exportJson);
+        $("btn-import-json").addEventListener("click", () => $("import-file").click());
+        $("import-file").addEventListener("change", (e) => handleImportJson(e.target.files?.[0]));
+
+        // Global keyboard shortcuts
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (!$("modal-confirm").classList.contains("hidden")) {
+              e.preventDefault();
+              resolveConfirm(false);
+              return;
+            }
+            if (!$("modal-session").classList.contains("hidden")) {
+              e.preventDefault();
+              closeSessionModal();
+              return;
+            }
+            if (!$("modal-sync").classList.contains("hidden")) {
+              e.preventDefault();
+              closeSyncModal();
+              return;
+            }
+            if (!$("modal-welcome").classList.contains("hidden")) {
+              if (userName) { e.preventDefault(); closeWelcomeModal(false); }
+              return;
+            }
+            if (currentView === "practice" && startTs && !finished) {
+              e.preventDefault();
+              if (paused) { resumeNow(); focusInput(); }
+              else pauseNow();
+            }
+          }
+        });
+
+        window.addEventListener("resize", () => {
+          if (currentView === "results" && lastResultRecord && !reviewVisible) {
+            renderLineChart($("res-chart"), $("res-chart-area"), $("res-tooltip"), unpackSamples(lastResultRecord.samples));
+          } else if (currentView === "history") {
+            renderHistoryChart();
+          } else if (currentView === "practice") {
+            scrollToCursor();
+            updateOverflowFade();
+          }
+          if (!$("modal-session").classList.contains("hidden") && activeSessionModalId) {
+            const rec = results.find((r) => r.id === activeSessionModalId);
+            if (rec) renderLineChart($("sess-chart"), $("sess-chart-area"), $("sess-tooltip"), unpackSamples(rec.samples));
+          }
+        });
+
+        window.addEventListener("online", () => {
+          if (ghConfig.enabled && results.some((r) => !syncedIds.has(r.id))) {
+            syncWithGitHub({ mode: "push", commitMessage: "TypeTrainer: sync offline scores" });
+          }
+        });
+
+        window.addEventListener("storage", (e) => {
+          if (e.key === KEYS.theme) applyTheme(lsGet(KEYS.theme, "dark"), false);
+          if (e.key === KEYS.user) {
+            userName = (lsGet(KEYS.user, "") || "").trim();
+            updateProfileHeader();
+          }
+          if (e.key === KEYS.results || e.key === KEYS.passages || e.key === KEYS.syncedIds) {
+            loadState();
+            refreshCountsAndViews();
+            updateSyncUI();
+          }
+        });
+      }
+
+      /* ===================== INIT ===================== */
+      function init() {
+        loadState();
+        applyTheme(theme, false);
+        updateProfileHeader();
+
+        // Hydrate pad draft and options
+        $("pad-textarea").value = lsGet(KEYS.draft, "") || "";
+        $("pad-title").value = lsGet(KEYS.draftTitle, "") || "";
+        $("opt-strict").checked = options.strict;
+        $("opt-backspace").checked = options.allowBackspace;
+        syncSoundIcons();
+        applyFontSize(fontSize, false);
+        updatePadMeta();
+        refreshCountsAndViews();
+        bindEvents();
+
+        // Sync state on startup
+        if (ghConfig.enabled) {
+          syncState = "synced";
+          updateSyncUI();
+          const hasUnsynced = results.some((r) => !syncedIds.has(r.id));
+          syncWithGitHub({ mode: hasUnsynced ? "push" : "pull" });
+        } else {
+          syncState = "local";
+          updateSyncUI();
+          // Opportunistically read public data/scores.json when hosted on HTTP(S)
+          if (location.protocol === "http:" || location.protocol === "https:") {
+            tryLoadPublicScores(false);
+          }
+        }
+
+        // First-time user name prompt
+        if (!userName) {
+          openWelcomeModal(true);
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
