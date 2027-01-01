@@ -8,6 +8,7 @@ A fast, standalone HTML typing practice website ready for **GitHub Pages** — z
 - **First-time name prompt** — asks for your name once, stores it in `localStorage`, and lets you switch/rename profiles anytime.
 - **Text Pad with presets & saved passages** — paste custom text/code, pick built-in presets (English, Numbers & Symbols, Python, JavaScript, Formal), and bookmark favorite passages.
 - **Smooth typing stage** — live WPM, accuracy, timer, progress bar, adjustable font size, pause/resume (`Esc`), Caps Lock alert, optional *Stop on error*, *Allow backspace*, and classic vintage *Typewriter sound* (synthesized locally with Web Audio — hammer clack, spacebar thunk, ratchet backspace, and carriage-return bell).
+- **Dual WPM scoring (Monkeytype + Gov Exam)** — toggle anytime between **Monkeytype** (only 100% correct words count; 5 chars = 1 word) and **Gov Exam** (Gross WPM, KDPH, SSC-style full/half mistakes, Error %, and selectable `1×` / `5×` / `10×` penalty).
 - **Results & History dashboard** — Monkeytype-inspired WPM/Raw/Errors curve chart, mistake review, personal best badge, historical trend graph, filters, search, CSV/JSON export & import.
 - **GitHub Auto-Save & Sync** — automatically commits completed results (and saved passages) directly to `data/scores.json` via the GitHub Contents API so you can access your history from any device.
 

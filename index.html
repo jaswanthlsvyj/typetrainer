@@ -1244,6 +1244,84 @@
       flex-wrap: wrap;
     }
 
+    /* Compact WPM mode segmented switch */
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .mode-btn {
+      height: 26px;
+      padding: 0 9px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.12s ease, background-color 0.12s ease;
+    }
+    .mode-btn:hover { color: var(--text-main); }
+    .mode-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+    .mode-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+
+    .gov-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+    .gov-cell .gl {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .gov-cell .gv {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-strong);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .gov-cell .gv.ok { color: var(--success); }
+    .gov-cell .gv.bad { color: var(--bad-text); }
+    .gov-cell .gsub {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+    .gov-inline-select {
+      height: 32px;
+      line-height: 30px;
+      font-size: 11.5px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    @media (max-width: 680px) {
+      .gov-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
     /* === HISTORY VIEW === */
     .hist-kpis {
       display: grid;
@@ -1774,6 +1852,15 @@
               <input type="checkbox" id="opt-sound" />
               <span>Typewriter sound</span>
             </label>
+            <div class="mode-switch" role="group" aria-label="WPM calculation mode">
+              <button type="button" class="mode-btn active" data-wpm-mode="monkeytype" title="Monkeytype formula: only 100% correct words count (5 chars = 1 word)">Monkeytype</button>
+              <button type="button" class="mode-btn" data-wpm-mode="gov" title="Gov Exam formula: Gross WPM − error penalty (full & half mistakes, KDPH, Error %)">Gov Exam</button>
+            </div>
+            <select class="gov-inline-select hidden" id="opt-gov-penalty" aria-label="Gov exam error penalty" title="Words deducted per full mistake (half mistake = 0.5×)">
+              <option value="1">Penalty: 1× (std)</option>
+              <option value="5">Penalty: 5×</option>
+              <option value="10">Penalty: 10× (strict)</option>
+            </select>
           </div>
 
           <div class="pad-meta">
@@ -1837,7 +1924,7 @@
       </div>
 
       <div class="stats-bar">
-        <div class="stat-cell"><div class="l">Speed (WPM)</div><div class="v" id="stat-wpm">–</div></div>
+        <div class="stat-cell"><div class="l" id="stat-wpm-lbl">Speed (WPM)</div><div class="v" id="stat-wpm">–</div></div>
         <div class="stat-cell"><div class="l">Accuracy</div><div class="v" id="stat-acc">–</div></div>
         <div class="stat-cell"><div class="l">Time</div><div class="v" id="stat-time">0:00</div></div>
         <div class="stat-cell"><div class="l">Words</div><div class="v accent" id="stat-words">0/0</div></div>
@@ -1872,6 +1959,15 @@
             <div class="res-meta-sub" id="res-sub">Completed just now</div>
           </div>
           <div class="res-badges">
+            <div class="mode-switch" role="group" aria-label="Result WPM formula">
+              <button type="button" class="mode-btn active" data-wpm-mode="monkeytype">Monkeytype</button>
+              <button type="button" class="mode-btn" data-wpm-mode="gov">Gov Exam</button>
+            </div>
+            <select class="gov-inline-select hidden" id="res-gov-penalty" aria-label="Gov exam error penalty">
+              <option value="1">1× penalty</option>
+              <option value="5">5× penalty</option>
+              <option value="10">10× penalty</option>
+            </select>
             <span class="pill gold hidden" id="res-pb-badge">★ New Personal Best</span>
             <span class="pill" id="res-sync-badge">Saved locally</span>
           </div>
@@ -1880,7 +1976,7 @@
         <div class="res-top">
           <div class="res-hero">
             <div class="res-hero-item">
-              <div class="res-hero-lbl">wpm</div>
+              <div class="res-hero-lbl" id="res-wpm-lbl">wpm</div>
               <div class="res-hero-val" id="res-wpm">0</div>
             </div>
             <div class="res-hero-item">
@@ -1921,6 +2017,29 @@
             <div class="rl">time</div>
             <div class="rv" id="res-time">0s</div>
             <div class="rsub" id="res-session">00:00:00 session</div>
+          </div>
+        </div>
+
+        <div class="gov-strip hidden" id="res-gov-strip">
+          <div class="gov-cell">
+            <div class="gl">Gross WPM</div>
+            <div class="gv" id="gov-gross">0</div>
+            <div class="gsub" id="gov-chars-sub">0 key depressions</div>
+          </div>
+          <div class="gov-cell">
+            <div class="gl">KDPH</div>
+            <div class="gv" id="gov-kdph">0</div>
+            <div class="gsub">key dep. / hour</div>
+          </div>
+          <div class="gov-cell">
+            <div class="gl">Mistakes</div>
+            <div class="gv" id="gov-mistakes">0</div>
+            <div class="gsub" id="gov-mistakes-sub">0 full · 0 half</div>
+          </div>
+          <div class="gov-cell">
+            <div class="gl">Error %</div>
+            <div class="gv" id="gov-err-pct">0%</div>
+            <div class="gsub" id="gov-cutoff-sub">SSC: ≤5% UR · ≤7% OBC</div>
           </div>
         </div>
 
@@ -1991,6 +2110,10 @@
               <option value="wpm">Highest WPM</option>
               <option value="acc">Highest Accuracy</option>
             </select>
+            <div class="mode-switch" role="group" aria-label="History WPM mode">
+              <button type="button" class="mode-btn active" data-wpm-mode="monkeytype">MT</button>
+              <button type="button" class="mode-btn" data-wpm-mode="gov">Gov</button>
+            </div>
             <label class="toggle-label">
               <input type="checkbox" id="hist-hide-short" />
               <span>Hide &lt;5s</span>
@@ -2018,7 +2141,7 @@
                 <th>Date</th>
                 <th id="th-user" class="hidden">User</th>
                 <th>Passage</th>
-                <th>WPM</th>
+                <th id="th-wpm">WPM</th>
                 <th>Raw</th>
                 <th>Acc</th>
                 <th>Cons.</th>
@@ -2183,6 +2306,13 @@
         <div class="res-stat"><div class="rl">time</div><div class="rv" id="sess-time">0s</div></div>
       </div>
 
+      <div class="gov-strip hidden" id="sess-gov-strip" style="margin-bottom:14px;">
+        <div class="gov-cell"><div class="gl">Gross WPM</div><div class="gv" id="sess-gov-gross">0</div><div class="gsub" id="sess-gov-chars">0 key dep.</div></div>
+        <div class="gov-cell"><div class="gl">KDPH</div><div class="gv" id="sess-gov-kdph">0</div><div class="gsub">key dep. / hour</div></div>
+        <div class="gov-cell"><div class="gl">Mistakes</div><div class="gv" id="sess-gov-mistakes">0</div><div class="gsub" id="sess-gov-mistakes-sub">0 full · 0 half</div></div>
+        <div class="gov-cell"><div class="gl">Error %</div><div class="gv" id="sess-gov-err-pct">0%</div><div class="gsub">SSC: ≤5% UR · ≤7% OBC</div></div>
+      </div>
+
       <div class="info-box" id="sess-preview-box">
         <strong>Passage preview</strong>
         <div id="sess-preview-text" style="margin-top:6px;white-space:pre-wrap;word-break:break-word;color:var(--text-main);"></div>
@@ -2290,7 +2420,13 @@
       let theme = "dark";
       let userName = "";
       let fontSize = 30;
-      let options = { strict: false, allowBackspace: true, sound: false };
+      let options = {
+        strict: false,
+        allowBackspace: true,
+        sound: false,
+        wpmMode: "monkeytype",
+        govPenalty: 1,
+      };
       let results = [];
       let passages = [];
       let deletedIds = [];
@@ -2326,6 +2462,8 @@
       let prevLen = 0;
       let prevCurIdx = -1;
       let samples = [];
+      let instRawSeries = [];
+      let prevSampleChars = 0;
       let lastSampleSec = 0;
       let errorsInCurrentSec = 0;
       let strictMistakes = [];
@@ -2684,10 +2822,14 @@
 
         const savedOpts = lsGetJson(KEYS.options, null);
         if (savedOpts && typeof savedOpts === "object") {
+          const validMode = savedOpts.wpmMode === "gov" ? "gov" : "monkeytype";
+          const pen = [1, 5, 10].includes(Number(savedOpts.govPenalty)) ? Number(savedOpts.govPenalty) : 1;
           options = {
             strict: Boolean(savedOpts.strict),
             allowBackspace: savedOpts.allowBackspace !== false,
             sound: Boolean(savedOpts.sound),
+            wpmMode: validMode,
+            govPenalty: pen,
           };
         }
 
@@ -3325,6 +3467,27 @@
       function saveOptions() {
         lsSetJson(KEYS.options, options);
         syncSoundIcons();
+        syncWpmModeUI();
+      }
+
+      function syncWpmModeUI() {
+        const isGov = options.wpmMode === "gov";
+        document.querySelectorAll("[data-wpm-mode]").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.wpmMode === options.wpmMode);
+        });
+        $("opt-gov-penalty").classList.toggle("hidden", !isGov);
+        $("opt-gov-penalty").value = String(options.govPenalty);
+        $("res-gov-penalty").classList.toggle("hidden", !isGov);
+        $("res-gov-penalty").value = String(options.govPenalty);
+        $("stat-wpm-lbl").textContent = isGov ? "Net WPM (Gov)" : "Speed (WPM)";
+        $("th-wpm").textContent = isGov ? "Net WPM" : "WPM";
+        if (currentView === "results" && lastResultRecord) {
+          renderResultModeDetails(lastResultRecord);
+        } else if (currentView === "practice" && startTs) {
+          updateLiveStats();
+        } else if (currentView === "history") {
+          renderHistoryView();
+        }
       }
 
       function syncSoundIcons() {
@@ -3628,7 +3791,112 @@
         return Math.max(0, (now - startTs) / 1000);
       }
 
-      function computeSpeeds(v, secs) {
+      function stripPunc(s) {
+        try {
+          return s.replace(/[^\p{L}\p{N}]/gu, "");
+        } catch {
+          return s.replace(/[^a-zA-Z0-9]/g, "");
+        }
+      }
+
+      function computeMonkeytypeStats(v, isFinal = false) {
+        let correctWordChars = 0;
+        let correctWords = 0;
+        let wrongWords = 0;
+
+        for (let idx = 0; idx < WORDS.length; idx++) {
+          const w = WORDS[idx];
+          if (v.length <= w.start) break;
+          const endCheck = Math.min(w.end, v.length);
+          let wordOk = true;
+          for (let j = w.start; j < endCheck; j++) {
+            if (v[j] !== targetText[j]) { wordOk = false; break; }
+          }
+
+          if (v.length >= w.end) {
+            const hasTrailingSep = w.end < targetText.length;
+            const sepTyped = v.length > w.end;
+            if (!wordOk) {
+              wrongWords++;
+            } else if (hasTrailingSep && sepTyped && v[w.end] !== targetText[w.end]) {
+              wrongWords++;
+            } else {
+              correctWords++;
+              correctWordChars += (w.end - w.start);
+              if (hasTrailingSep && sepTyped && v[w.end] === targetText[w.end]) {
+                correctWordChars += 1;
+              }
+            }
+          } else if (!isFinal) {
+            // Active word in progress: count matching prefix live just like Monkeytype
+            if (wordOk) correctWordChars += (v.length - w.start);
+          } else {
+            wrongWords++;
+          }
+        }
+
+        return { correctWordChars, correctWords, wrongWords };
+      }
+
+      function computeGovStats(v, secs, penalty = options.govPenalty, isFinal = false) {
+        let fullErrors = 0;
+        let halfErrors = 0;
+
+        for (let idx = 0; idx < WORDS.length; idx++) {
+          const w = WORDS[idx];
+          if (v.length <= w.start) {
+            if (isFinal) fullErrors++;
+            else break;
+            continue;
+          }
+          if (!isFinal && v.length < w.end) break;
+
+          const exp = targetText.slice(w.start, w.end);
+          const got = v.slice(w.start, Math.min(w.end, v.length));
+          if (got === exp) {
+            // Wrong separator right after a correct word = half mistake (spacing/newline)
+            if (w.end < targetText.length && v.length > w.end && v[w.end] !== targetText[w.end]) {
+              halfErrors++;
+            }
+          } else if (got.toLowerCase() === exp.toLowerCase()) {
+            halfErrors++; // Capitalization-only error
+          } else {
+            const sExp = stripPunc(exp);
+            const sGot = stripPunc(got);
+            if (sExp && sGot === sExp) halfErrors++; // Punctuation-only error
+            else fullErrors++;
+          }
+        }
+
+        const safeSecs = Math.max(secs, 0.5);
+        const mins = safeSecs / 60;
+        const grossWords = v.length / 5;
+        const grossWpm = Math.round(grossWords / mins);
+        const kdph = Math.round(v.length / (safeSecs / 3600));
+        const totalErrors = Number((fullErrors + halfErrors * 0.5).toFixed(1));
+        const errorPct = WORDS.length ? Number(((totalErrors / WORDS.length) * 100).toFixed(1)) : 0;
+        const netWords = Math.max(0, grossWords - totalErrors * penalty);
+        const netWpm = Math.round(netWords / mins);
+
+        return { netWpm, grossWpm, kdph, fullErrors, halfErrors, totalErrors, errorPct, penalty };
+      }
+
+      function calcGovNetWpm(rec, penalty = options.govPenalty) {
+        if (!rec || !rec.gov) return rec ? rec.wpm : 0;
+        const safeSecs = Math.max(rec.duration || 0, 0.5);
+        const mins = safeSecs / 60;
+        const typedChars = rec.gov.keyDepressions ?? rec.chars?.total ?? Math.round((rec.gov.grossWpm || 0) * 5 * mins);
+        const totalErrors = rec.gov.totalErrors ?? ((rec.gov.fullErrors || 0) + (rec.gov.halfErrors || 0) * 0.5);
+        return Math.max(0, Math.round((typedChars / 5 - totalErrors * penalty) / mins));
+      }
+
+      function getDisplayWpm(rec) {
+        if (!rec) return 0;
+        if (options.wpmMode === "gov" && rec.gov) return calcGovNetWpm(rec, options.govPenalty);
+        return rec.wpm;
+      }
+
+      function computeSpeeds(v, secs, isFinal = false) {
         let correct = 0;
         let incorrect = 0;
         for (let i = 0; i < targetText.length; i++) {
@@ -3637,11 +3905,14 @@
             else incorrect++;
           }
         }
-        const mins = Math.max(secs, 0.5) / 60;
-        const wpm = Math.round((correct / 5) / mins);
+        const safeSecs = Math.max(secs, 0.5);
+        const mins = safeSecs / 60;
+        const mt = computeMonkeytypeStats(v, isFinal);
+        const gov = computeGovStats(v, safeSecs, options.govPenalty, isFinal);
+        const wpm = Math.max(0, Math.round((mt.correctWordChars / 5) / mins));
         const raw = Math.round((v.length / 5) / mins);
         const acc = totalKeys ? Math.max(0, Math.min(100, Math.round((correctKeys / totalKeys) * 100))) : 100;
-        return { correct, incorrect, wpm, raw, acc };
+        return { correct, incorrect, wpm, raw, acc, mt, gov };
       }
 
       function recordSamplesIfDue(v, secs) {
@@ -3649,7 +3920,11 @@
         const wholeSec = Math.floor(secs);
         while (lastSampleSec < wholeSec) {
           lastSampleSec++;
-          const sp = computeSpeeds(v, lastSampleSec);
+          const sp = computeSpeeds(v, lastSampleSec, false);
+          const charsInSec = Math.max(0, v.length - prevSampleChars);
+          prevSampleChars = v.length;
+          const instRaw = Math.round((charsInSec / 5) / (1 / 60));
+          instRawSeries.push(instRaw);
           samples.push({
             t: lastSampleSec,
             wpm: sp.wpm,
@@ -3670,8 +3945,9 @@
         const secs = getActiveSecs();
         const v = $("box").value;
         recordSamplesIfDue(v, secs);
-        const sp = computeSpeeds(v, Math.max(secs, 1));
-        $("stat-wpm").textContent = String(sp.wpm);
+        const sp = computeSpeeds(v, Math.max(secs, 1), false);
+        const displayWpm = options.wpmMode === "gov" ? sp.gov.netWpm : sp.wpm;
+        $("stat-wpm").textContent = String(displayWpm);
         $("stat-acc").textContent = sp.acc + "%";
         $("stat-time").textContent = fmtClock(secs);
       }
@@ -3708,7 +3984,7 @@
       }
 
       function computeConsistency(series) {
-        const vals = series.map((p) => p.raw).filter((v) => v >= 0);
+        const vals = series.map((p) => (typeof p === "number" ? p : p.raw)).filter((v) => v >= 0);
         if (vals.length <= 1) return vals.length && vals[0] === 0 ? 0 : 100;
         const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
         if (mean <= 0) return 0;
@@ -3750,6 +4026,8 @@
         totalKeys = 0;
         correctKeys = 0;
         samples = [];
+        instRawSeries = [];
+        prevSampleChars = 0;
         lastSampleSec = 0;
         errorsInCurrentSec = 0;
         strictMistakes = [];
@@ -4153,13 +4431,66 @@
         area.appendChild(frag);
       }
 
+      function renderResultModeDetails(record) {
+        if (!record) return;
+        const isGov = options.wpmMode === "gov";
+        const modeTags = [];
+        if (isGov) modeTags.push(`gov · ${options.govPenalty}×`);
+        else modeTags.push("monkeytype");
+        if (record.mode?.strict) modeTags.push("strict");
+        if (record.mode?.allowBackspace === false) modeTags.push("no-bs");
+        $("res-type").textContent = modeTags.join(" · ");
+
+        $("res-wpm-lbl").textContent = isGov ? "net wpm" : "wpm";
+        $("res-wpm").textContent = String(getDisplayWpm(record));
+
+        const otherEl = $("res-other");
+        const strip = $("res-gov-strip");
+        if (isGov && record.gov) {
+          const g = record.gov;
+          strip.classList.remove("hidden");
+          $("gov-gross").textContent = String(g.grossWpm);
+          const kd = g.keyDepressions ?? record.chars?.total ?? 0;
+          $("gov-chars-sub").textContent = `${kd.toLocaleString()} key depressions`;
+          $("gov-kdph").textContent = Number(g.kdph || 0).toLocaleString();
+          $("gov-mistakes").textContent = String(g.totalErrors);
+          $("gov-mistakes-sub").textContent = `${g.fullErrors} full · ${g.halfErrors} half`;
+          const errEl = $("gov-err-pct");
+          errEl.textContent = `${g.errorPct}%`;
+          errEl.className = "gv " + (g.errorPct <= 5 ? "ok" : g.errorPct > 7 ? "bad" : "");
+
+          if (record.short) otherEl.innerHTML = "invalid<br>too short";
+          else if (g.totalErrors > 0) otherEl.textContent = `${g.fullErrors}F · ${g.halfErrors}H`;
+          else otherEl.textContent = "clean";
+        } else {
+          strip.classList.add("hidden");
+          const wrongW = record.wrongWords;
+          if (record.short) {
+            otherEl.innerHTML = "invalid<br>too short";
+          } else if (typeof wrongW === "number" && wrongW > 0) {
+            otherEl.textContent = wrongW === 1 ? "1 wrong word" : `${wrongW} wrong words`;
+          } else if (record.chars?.incorrect > 0) {
+            otherEl.textContent = record.chars.incorrect === 1 ? "1 unfixed" : `${record.chars.incorrect} unfixed`;
+          } else {
+            otherEl.textContent = "clean";
+          }
+        }
+      }
+
       function finishSession() {
         if (finished) return;
         const secs = Math.max(getActiveSecs(), 0.2);
         const v = $("box").value;
         if (v[v.length - 1] !== "\n") playTypewriter("complete");
         recordSamplesIfDue(v, secs);
-        const st = computeSpeeds(v, secs);
+        const st = computeSpeeds(v, secs, true);
+
+        // Append trailing instantaneous raw speed slice only if meaningful (>= 0.25s)
+        const tailSecs = secs - lastSampleSec;
+        if (tailSecs >= 0.25) {
+          const tailChars = Math.max(0, v.length - prevSampleChars);
+          instRawSeries.push(Math.round((tailChars / 5) / (tailSecs / 60)));
+        }
 
         const endT = Number(secs.toFixed(2));
         if (!samples.length || endT - samples[samples.length - 1].t > 0.05) {
@@ -4176,7 +4507,7 @@
         const chartSeries = samples.length === 1
           ? [{ t: 0, wpm: samples[0].wpm, raw: samples[0].raw, errors: 0 }, samples[0]]
           : samples.slice();
-        const consistency = computeConsistency(chartSeries);
+        const consistency = computeConsistency(instRawSeries.length ? instRawSeries : chartSeries);
 
         // Collect compact mistakes list for history inspection
         let mistakes = [];
@@ -4208,6 +4539,11 @@
           duration: Number(secs.toFixed(2)),
           chars: { correct: st.correct, incorrect: st.incorrect, total: targetText.length },
           words: WORDS.length,
+          wrongWords: st.mt.wrongWords,
+          gov: {
+            ...st.gov,
+            keyDepressions: v.length,
+          },
           mode: { strict: options.strict, allowBackspace: options.allowBackspace },
           short: isShort,
           samples: packSamples(chartSeries),
@@ -4244,27 +4580,13 @@
         $("res-title").textContent = record.title;
         $("res-sub").textContent = `${record.name} · ${fmtDateTime(record.timestamp)}`;
         $("res-pb-badge").classList.toggle("hidden", !isPB);
-        $("res-wpm").textContent = String(record.wpm);
         $("res-acc").textContent = record.acc + "%";
         $("res-raw").textContent = String(record.raw);
         $("res-chars").textContent = `${st.correct}/${st.incorrect}/0/0`;
         $("res-consistency").textContent = consistency + "%";
         $("res-time").textContent = fmtDuration(secs);
         $("res-session").textContent = fmtHMS(secs) + " session";
-
-        const modeTags = ["custom"];
-        if (options.strict) modeTags.push("strict");
-        if (!options.allowBackspace) modeTags.push("no-bs");
-        $("res-type").textContent = modeTags.join(" · ");
-
-        const otherEl = $("res-other");
-        if (isShort) {
-          otherEl.innerHTML = "invalid<br>too short";
-        } else if (st.incorrect > 0) {
-          otherEl.textContent = st.incorrect === 1 ? "1 unfixed" : `${st.incorrect} unfixed`;
-        } else {
-          otherEl.textContent = "clean";
-        }
+        renderResultModeDetails(record);
 
         $("res-chart-area").classList.remove("hidden");
         $("res-review-area").classList.add("hidden");
@@ -4305,8 +4627,8 @@
 
         list = list.slice();
         if (sortBy === "oldest") list.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
-        else if (sortBy === "wpm") list.sort((a, b) => b.wpm - a.wpm || b.acc - a.acc);
-        else if (sortBy === "acc") list.sort((a, b) => b.acc - a.acc || b.wpm - a.wpm);
+        else if (sortBy === "wpm") list.sort((a, b) => getDisplayWpm(b) - getDisplayWpm(a) || b.acc - a.acc);
+        else if (sortBy === "acc") list.sort((a, b) => b.acc - a.acc || getDisplayWpm(b) - getDisplayWpm(a));
         else list.sort(byNewest);
 
         return list;
@@ -4326,7 +4648,7 @@
 
         const series = filtered.slice(-40).map((r, i) => ({
           t: i,
-          wpm: r.wpm,
+          wpm: getDisplayWpm(r),
           raw: r.raw ?? r.wpm,
           acc: r.acc,
           label: `#${i + 1}`,
@@ -4350,13 +4672,13 @@
         $("kpi-tests-sub").textContent = `${valid.length} valid (≥5s)`;
 
         if (valid.length) {
-          const bestRec = valid.reduce((a, b) => (b.wpm > a.wpm ? b : a));
-          $("kpi-best").textContent = String(bestRec.wpm);
+          const bestRec = valid.reduce((a, b) => (getDisplayWpm(b) > getDisplayWpm(a) ? b : a));
+          $("kpi-best").textContent = String(getDisplayWpm(bestRec));
           $("kpi-best-sub").textContent = bestRec.title || fmtDateShort(bestRec.timestamp);
 
-          const avgWpm = Math.round(valid.reduce((a, r) => a + r.wpm, 0) / valid.length);
+          const avgWpm = Math.round(valid.reduce((a, r) => a + getDisplayWpm(r), 0) / valid.length);
           const recent10 = valid.slice().sort(byNewest).slice(0, 10);
-          const avg10 = Math.round(recent10.reduce((a, r) => a + r.wpm, 0) / recent10.length);
+          const avg10 = Math.round(recent10.reduce((a, r) => a + getDisplayWpm(r), 0) / recent10.length);
           $("kpi-avg-wpm").textContent = String(avgWpm);
           $("kpi-avg-sub").textContent = `last ${recent10.length}: ${avg10} wpm`;
 
@@ -4413,6 +4735,16 @@
               b.className = "cell-sub";
               b.textContent = "short (<5s)";
               tdTitle.appendChild(b);
+            } else if (options.wpmMode === "gov" && r.gov) {
+              const b = document.createElement("span");
+              b.className = "cell-sub";
+              b.textContent = `${r.gov.errorPct}% err · ${r.gov.kdph.toLocaleString()} kdph`;
+              tdTitle.appendChild(b);
+            } else if (typeof r.wrongWords === "number" && r.wrongWords > 0) {
+              const b = document.createElement("span");
+              b.className = "cell-sub";
+              b.textContent = `${r.wrongWords} wrong word${r.wrongWords === 1 ? "" : "s"}`;
+              tdTitle.appendChild(b);
             } else if (r.chars?.incorrect) {
               const b = document.createElement("span");
               b.className = "cell-sub";
@@ -4423,7 +4755,7 @@
 
             const tdWpm = document.createElement("td");
             tdWpm.className = "cell-wpm";
-            tdWpm.textContent = String(r.wpm);
+            tdWpm.textContent = String(getDisplayWpm(r));
             tr.appendChild(tdWpm);
 
             const tdRaw = document.createElement("td");
@@ -4486,7 +4818,7 @@
 
         $("sess-modal-title").textContent = rec.title || "Typing Session";
         $("sess-modal-sub").textContent = `${rec.name || "Guest"} · ${fmtDateTime(rec.timestamp)} · ${syncedIds.has(rec.id) ? "Synced to GitHub" : "Saved locally"}`;
-        $("sess-wpm").textContent = String(rec.wpm);
+        $("sess-wpm").textContent = String(getDisplayWpm(rec));
         $("sess-acc").textContent = `${rec.acc ?? 100}%`;
         $("sess-raw").textContent = String(rec.raw ?? rec.wpm);
         $("sess-consistency").textContent = rec.consistency !== undefined ? `${rec.consistency}%` : "–";
@@ -4494,16 +4826,35 @@
         const c = rec.chars || { correct: 0, incorrect: 0 };
         $("sess-chars").textContent = `${c.correct || 0}/${c.incorrect || 0}/0/0`;
 
-        const mTags = ["custom"];
+        const mTags = [options.wpmMode === "gov" && rec.gov ? `gov · ${options.govPenalty}×` : "monkeytype"];
         if (rec.mode?.strict) mTags.push("strict");
         if (rec.mode?.allowBackspace === false) mTags.push("no-bs");
         $("sess-type").textContent = mTags.join(" · ");
         $("sess-other").textContent =
           rec.short || (rec.duration || 0) < 5
             ? "invalid · too short"
+            : options.wpmMode === "gov" && rec.gov
+            ? (rec.gov.totalErrors ? `${rec.gov.fullErrors}F · ${rec.gov.halfErrors}H` : "clean")
+            : rec.wrongWords
+            ? `${rec.wrongWords} wrong word${rec.wrongWords === 1 ? "" : "s"}`
             : c.incorrect
             ? `${c.incorrect} unfixed`
             : "clean";
+
+        const sStrip = $("sess-gov-strip");
+        if (rec.gov) {
+          sStrip.classList.remove("hidden");
+          $("sess-gov-gross").textContent = String(rec.gov.grossWpm);
+          $("sess-gov-chars").textContent = `${(rec.gov.keyDepressions ?? c.total ?? 0).toLocaleString()} key dep.`;
+          $("sess-gov-kdph").textContent = Number(rec.gov.kdph || 0).toLocaleString();
+          $("sess-gov-mistakes").textContent = String(rec.gov.totalErrors);
+          $("sess-gov-mistakes-sub").textContent = `${rec.gov.fullErrors} full · ${rec.gov.halfErrors} half`;
+          const sErr = $("sess-gov-err-pct");
+          sErr.textContent = `${rec.gov.errorPct}%`;
+          sErr.className = "gv " + (rec.gov.errorPct <= 5 ? "ok" : rec.gov.errorPct > 7 ? "bad" : "");
+        } else {
+          sStrip.classList.add("hidden");
+        }
 
         const previewText = localTexts[rec.id] || rec.preview || "";
         const previewEl = $("sess-preview-text");
@@ -4635,7 +4986,11 @@
 
       function exportCsv() {
         const rows = [
-          ["Date", "Name", "Title", "WPM", "Raw", "Accuracy %", "Consistency %", "Duration (s)", "Words", "Correct", "Unfixed Errors", "Short (<5s)"],
+          [
+            "Date", "Name", "Title", "Monkeytype WPM", "Gov Net WPM", "Gov Gross WPM",
+            "KDPH", "Full Mistakes", "Half Mistakes", "Error %", "Raw WPM",
+            "Accuracy %", "Consistency %", "Duration (s)", "Words", "Wrong Words", "Short (<5s)",
+          ],
         ];
         for (const r of getFilteredResults()) {
           rows.push([
@@ -4643,13 +4998,18 @@
             r.name || "",
             r.title || "",
             r.wpm,
+            r.gov ? calcGovNetWpm(r, options.govPenalty) : "",
+            r.gov?.grossWpm ?? "",
+            r.gov?.kdph ?? "",
+            r.gov?.fullErrors ?? "",
+            r.gov?.halfErrors ?? "",
+            r.gov?.errorPct ?? "",
             r.raw ?? r.wpm,
             r.acc ?? 100,
             r.consistency ?? "",
             r.duration ?? 0,
             r.words ?? 0,
-            r.chars?.correct ?? "",
-            r.chars?.incorrect ?? "",
+            r.wrongWords ?? "",
             r.short ? "yes" : "no",
           ]);
         }
@@ -4900,6 +5260,20 @@
           saveOptions();
           if (options.sound) playTypewriter("key");
         });
+        document.querySelectorAll("[data-wpm-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const next = btn.dataset.wpmMode === "gov" ? "gov" : "monkeytype";
+            options.wpmMode = next;
+            saveOptions();
+          });
+        });
+        const onPenaltyChange = (e) => {
+          const val = Number(e.target.value);
+          options.govPenalty = [1, 5, 10].includes(val) ? val : 1;
+          saveOptions();
+        };
+        $("opt-gov-penalty").addEventListener("change", onPenaltyChange);
+        $("res-gov-penalty").addEventListener("change", onPenaltyChange);
 
         // Practice toolbar
         $("btn-back-pad").addEventListener("click", () => switchView("pad"));
@@ -5093,6 +5467,7 @@
         $("opt-strict").checked = options.strict;
         $("opt-backspace").checked = options.allowBackspace;
         syncSoundIcons();
+        syncWpmModeUI();
         applyFontSize(fontSize, false);
         updatePadMeta();
         refreshCountsAndViews();
